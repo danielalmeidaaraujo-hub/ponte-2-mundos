@@ -1,161 +1,208 @@
-### 🌱 Resumo geral do seu jogo
+# Ponte 2 Mundos — Reino das Floraunas
 
-O seu jogo é um projeto inspirado em Plants vs. Zombies, mas com universo, criaturas, história, personagens e mecânicas próprias. A ideia é criar um jogo de estratégia e defesa em 2D, com uma aparência bonita, relativamente realista, mas sem perder o estilo de jogo.
+> Documento de design e estado do projeto.
+> **Nomes oficiais:** Ponte **Agaxurisal** · mentor **Kennedyto**.
+> **Título do jogo:** ainda em definição (provisório: *Florauna*).
 
-### 1\. 🌎 História e universo
+## 1. Visão geral
 
-O mundo do jogo é dividido em regiões diferentes:
+Jogo de estratégia e defesa em 2D, com universo, personagens, regiões e
+mecânicas próprias. O jogador posiciona Floraunas para defender o território
+contra os Carniceiros de Magma.
 
-* Cidade Tecnológica: uma civilização avançada, onde começa a aventura.
+A inspiração em jogos de defesa por trilhas serve apenas como referência de
+organização do combate — não é uma cópia.
 
-* Ponte Agachurisso: faz a ligação entre os dois lados do mundo.
+- 2D com visão lateral.
+- Estética bonita, colorida e detalhada, estilizada com aparência relativamente
+  realista (sem hiper-realismo).
+- Jogável em computador e celular.
 
-* Grécia Antiga: região com casas, escadarias e templos gregos.
+## 2. Universo
 
-* Regiões adicionais: montanhas congeladas, pântanos, rio da Lotus, lago sagrado e vulcão.
+O reino é habitado por cachorros humanoides, com regiões, construções e
+paisagens diferentes.
 
-A história envolve um vulcão que provoca uma contaminação por lava, originando criaturas perigosas chamadas Carniceiros de Magma, que ameaçam a Cidade Tecnológica.
+A ameaça principal são os **Carniceiros de Magma**, ligados à contaminação
+vulcânica. O jogador desenvolve suas defesas com as **Floraunas**.
 
-### 2\. 🌿 As Floraunas
+## 3. Floraunas
 
+Criaturas híbridas de plantas e animais.
 
+- **Não possuem rostos:** sem olhos, boca, nariz ou expressões faciais.
+- Cada uma tem aparência, habilidades, resistência e velocidade próprias.
+- As animações devem representar suas habilidades.
+- Devem parecer criaturas vivas, com movimentos próprios.
 
-As Floraunas são criaturas híbridas que misturam características de plantas e animais.
+### Árvore-Coruja de Maçã
 
-Características:
+Uma das primeiras Floraunas. Combina tronco de árvore, galhos/folhas como asas,
+maçãs nos galhos e raízes como pernas.
 
-* Não possuem olhos, boca ou expressões faciais.
+- Resistência alta, velocidade média.
+- Dano das maçãs médio; dano das sementes baixo.
+- Quando um Carniceiro se aproxima, contrai o corpo e bate as asas, lançando
+  maçãs ao redor. As maçãs quebram e as sementes causam dano adicional menor.
+- Depois do ataque, entra em recuperação.
 
-* Cada Florauna possui características e habilidades próprias.
+### Outras ideias
 
-* Podem ser utilizadas para defender o território.
+- **Orquídea Negra Serpente:** orquídea + serpente; o dano aumenta conforme
+  mais Orquídeas desse tipo são usadas.
+- **Florauna do Sol:** design especial, evitando clichês.
+- **Chefe final da região vulcânica:** Carniceiro de Magma gigante, com erupção
+  vulcânica relacionada ao confronto.
 
-* Existem diferentes combinações de plantas e animais.
+## 4. Sistema de energia
 
-Uma criatura especial é a Orquídea Negra Serpente, uma mistura de orquídea com serpente. Quanto mais orquídeas estiverem presentes, maior será seu dano.
+Não existe moeda de compra de Floraunas. O ciclo é:
 
-### 3\. ⚡ Sistema de energia
+1. Os girassóis produzem **Sóis**.
+2. O jogador coleta os Sóis.
+3. Os Sóis são colocados na **máquina de energia**.
+4. A máquina transforma essa energia em **eletricidade**.
+5. A eletricidade permite **abrir cápsulas** que contêm Floraunas.
 
-O jogo possui uma mecânica própria para conseguir Floraunas.
+A máquina também terá uma segunda função: produzir um **Sol mais forte**, usado
+para **aprimorar** as Floraunas.
 
-* Girassóis produzem sóis.
+## 5. Personagem e tutorial
 
-* Os sóis são enviados para uma máquina de energia.
+O jogador cria o próprio personagem, escolhendo apelido e personalizando a
+aparência com os itens disponíveis.
 
-* A máquina transforma essa energia em eletricidade.
+O tutorial é conduzido por **Kennedyto**, um cachorro holográfico com aura azul.
+Ele funciona como comunicador e guia, apresentando as mecânicas do jogo.
 
-* A eletricidade permite abrir cápsulas que contêm Floraunas.
+## 6. Mapa e regiões
 
-Também existe a ideia de um segundo modo de energia, que produz um sol mais potente, capaz de fortalecer as Floraunas, funcionando como uma espécie de adubo.
+O mapa representa o reino inteiro. As regiões são clicáveis e abrem sua própria
+interface com as fases.
 
-### 4\. 🧑‍🚀 Personagem e tutorial
+No início, apenas a **Cidade Tecnológica** está disponível. As demais são
+liberadas conforme a história avança.
 
-O jogador poderá escolher seu próprio apelido e personalizar seu avatar com itens.
+| Região | Característica |
+| --- | --- |
+| **Cidade Tecnológica** | Região inicial: tutorial, mecânicas e evolução das Floraunas |
+| **Ponte Agaxurisal** | Ligação entre os dois lados; 6 fases principais + eventos |
+| **Construções Antigas** | Casas antigas, escadarias e templo (Grécia Antiga) |
+| **Pântano** | Vegetação densa, névoa e cogumelos luminosos; vila com a Lótus |
+| **Lago Sagrado** | Região planejada |
+| **Montanhas Congeladas** | Picos congelados |
+| **Rio de Lótus** | Evento especial no meio das montanhas |
+| **Região Vulcânica** | Confronto com o chefe e erupção |
 
-O personagem Benedito será um cachorro holográfico, com aura azul, que acompanhará o jogador durante o tutorial.
+O planejamento atual prevê **14 fases**, com distribuição ainda a definir.
 
-Ele funcionará como um comunicador, explicando as mecânicas e orientando o jogador.
+### Pântano e a Lótus
 
-### 5\. 🌉 A Ponte Agachurissal
-
-
-A ponte é uma parte importante da progressão do jogo.
-
-A ideia definida é:
-
-* O jogador poderá clicar na ponte.
-
-* Ao clicar, aparecerá uma interface com as fases disponíveis.
-
-* A ponte terá um mecanismo próprio.
-
-* Cada fase representará um avanço na exploração e na história.
-
-O planejamento atual prevê 14 fases, distribuídas entre diferentes regiões.
-
-Também existem fases em que a abertura da ponte pode deixar as Floraunas do outro lado vulneráveis.
-
-### 6\. 🗺️ Regiões e fases
-
-O planejamento inclui:
-
-| Região             | Característica                            |
-| ------------------ | ----------------------------------------- |
-| Cidade Tecnológica | Local inicial e evolução das Floraunas    |
-| Ponte Agachurisso  | Principal ligação e sequência de fases    |
-| Grécia Antiga      | Casas, escadarias e templo                |
-| Rio da Lotus       | Região aquática                           |
-| Lago Sagrado       | Área especial                             |
-| Picos Congelados   | Montanhas cobertas de neve                |
-| Pântano            | Região onde será possível encontrar Lotus |
-| Vulcão             | Região do confronto com o chefe           |
-
-O chefe do vulcão será um Carniceiro de Magma gigante, e a região poderá sofrer uma erupção depois do confronto.
-
-### 7\. 🎮 Desenvolvimento e aparência
-
-O jogo será desenvolvido com OpenCode.
-
-As características visuais desejadas são:
-
-* Jogo 2D com visão lateral.
-
-* Cenários bonitos e relativamente realistas.
-
-* Interface organizada e agradável.
-
-* Campo de batalha dividido em espaços para posicionar as Floraunas.
-
-* Menus, mapa, lobby e seleção de fases.
-
-* Jogável tanto no celular quanto no computador.
-
-A ideia é desenvolver o jogo por partes, começando pelas interfaces e pelo funcionamento das mecânicas principais.
-
-### 8\. 📌 O que estamos desenvolvendo atualmente?
-
-Pelo nosso planejamento mais recente, estamos trabalhando na parte visual e estrutural do jogo.
-
-Etapa atual: Ponte Agachurisso
-
-Em desenvolvimento
-
-Objetivos atuais:
-
-* Criar a interface da ponte.
-
-* Fazer a ponte ser clicável.
-
-* Mostrar as fases ao clicar nela.
-
-* Criar o visual do campo de batalha.
-
-* Desenvolver novas Floraunas.
-
-* Fazer o OpenCode compreender os desenhos e referências visuais.
-
-### 🌟 Identidade do projeto
-
-O mais importante é que o jogo não seja apenas uma cópia de Plants vs. Zombies. Ele terá:
-
-* Um universo próprio.
-
-* Criaturas originais.
-
-* Uma história de exploração e contaminação.
-
-* Um sistema de energia diferente.
-
-* Regiões com identidades visuais próprias.
-
-* Progressão por fases e descobertas.
-
-Em resumo: estamos construindo um jogo de estratégia e defesa em que o jogador explora um mundo dividido, utiliza Floraunas para enfrentar
-
-
-https://chatgpt.com/share/6afe09ec-8f58-83e9-8c97-a2cfa413d733
-
-
-
-
-
+No fim do Pântano existe uma pequena vila escondida. No centro dela, um altar
+onde cresce naturalmente uma **Lótus**. Quando o jogador a retira para usar, a
+vila desperta e começa uma batalha pela Lótus.
+
+A identidade dos inimigos desse acontecimento ainda será definida.
+
+## 7. Ponte Agaxurisal
+
+A ponte tem interface própria, acessada ao clicar nela no mapa.
+
+- **Seis fases principais**, além de fases relacionadas aos acontecimentos dos
+  dois lados.
+- Os lados são ligados: uma batalha de um lado pode provocar consequências no
+  outro. Exemplo: Floraunas posicionadas no lado esquerdo podem cair ou ser
+  perdidas enquanto o jogador enfrenta algo no lado direito.
+
+## 8. Combate
+
+Campo de batalha 2D organizado em grid (referência do protótipo: **9×5**).
+
+O jogador precisa entender:
+
+- onde pode posicionar cada Florauna;
+- onde os inimigos estão;
+- como os ataques acontecem;
+- quais criaturas estão sendo atingidas;
+- quando uma habilidade está sendo usada.
+
+Cada Florauna respeita suas características, tempo de recuperação e equilíbrio.
+
+## 9. Estado do desenvolvimento
+
+### Concluído na nova base (Phaser + TypeScript + Vite)
+
+- [x] Estrutura do projeto e escala responsiva (PC e celular)
+- [x] Menu principal com Kennedyto
+- [x] Criação de personagem (apelido, pelagem, orelhas, acessório)
+- [x] Mapa do reino com regiões clicáveis e bloqueios
+- [x] Tela da Cidade Tecnológica
+- [x] Interface própria da Ponte Agaxurisal (6 fases + mecânica dos lados)
+- [x] Persistência local de perfil e progresso
+
+### Em desenvolvimento
+
+- [ ] Campo de batalha visual (grid 9×5)
+- [ ] Ciclo de energia jogável (Sóis → máquina → eletricidade → cápsulas)
+- [ ] Floraunas jogáveis, começando pela Árvore-Coruja de Maçã
+- [ ] Fases da Cidade Tecnológica e da Ponte Agaxurisal
+- [ ] Direção de arte final a partir das referências visuais
+
+### Pendências de decisão
+
+- Nome oficial do jogo.
+- Distribuição das 14 fases entre as regiões.
+- Identidade dos inimigos da Lótus no Pântano.
+- Custo (se houver) para posicionar Floraunas em batalha.
+
+## 10. Estrutura do projeto
+
+```
+index.html
+package.json
+tsconfig.json
+vite.config.ts
+public/favicon.svg
+src/main.ts
+src/styles.css
+src/game/theme.ts
+src/game/state.ts
+src/game/dev.ts
+src/game/regions.ts
+src/game/art/avatar.ts
+src/game/art/kennedyto.ts
+src/game/art/regionIcons.ts
+src/game/art/benedito.ts
+src/game/ui/widgets.ts
+src/game/ui/nameModal.ts
+src/game/ui/helpModal.ts
+src/game/scenes/BootScene.ts
+src/game/scenes/MenuScene.ts
+src/game/scenes/CharacterScene.ts
+src/game/scenes/MapScene.ts
+src/game/scenes/RegionScene.ts
+src/game/scenes/BridgeScene.ts
+```
+
+Base 1600×900 com escala responsiva (`Scale.FIT` + `CENTER_BOTH`), desenhada
+com formas vetoriais — sem depender de imagens externas nesta etapa.
+
+## 11. Como rodar
+
+```bash
+npm install
+npm run dev
+```
+
+Para gerar a versão final:
+
+```bash
+npm run build
+```
+
+## 12. Próximos passos
+
+1. Aplicar as referências visuais (menu, mapa, ponte e campo de batalha).
+2. Construir o campo de batalha 9×5 com a Árvore-Coruja de Maçã.
+3. Implementar o ciclo de energia.
+4. Conectar as fases da Ponte Agaxurisal ao mapa.
