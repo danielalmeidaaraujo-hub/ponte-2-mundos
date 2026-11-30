@@ -1,0 +1,238 @@
+:root {
+  --ink: #06101a;
+  --night: #081a28;
+  --teal: #35e0c4;
+  --teal-soft: #8df6e2;
+  --ivory: #f2f8f6;
+  --mist: #a7c4d0;
+  --gold: #ffc857;
+  --line: #2c5a70;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #0d2738 0%, #06101a 62%, #040a10 100%);
+  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ivory);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  touch-action: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#app canvas {
+  display: block;
+  touch-action: none;
+  image-rendering: auto;
+}
+
+/* ---------- aviso para girar o celular ---------- */
+
+#rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 40%, #0d2738 0%, #06101a 70%);
+}
+
+#rotate-hint h1 {
+  margin: 8px 0 0;
+  font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  font-size: 28px;
+}
+
+#rotate-hint p {
+  margin: 0;
+  max-width: 280px;
+  color: var(--mist);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.rotate-icon {
+  animation: rotate-tilt 2.6s ease-in-out infinite;
+}
+
+@keyframes rotate-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(90deg);
+  }
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  #rotate-hint {
+    display: flex;
+  }
+}
+
+/* ---------- modal de apelido ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 9, 14, 0.74);
+  backdrop-filter: blur(6px);
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: min(520px, 100%);
+  padding: 26px 26px 22px;
+  border-radius: 26px;
+  border: 1px solid rgba(120, 230, 210, 0.32);
+  background: linear-gradient(160deg, #14303f 0%, #0b1d29 60%, #091722 100%);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.62),
+    0 0 0 6px rgba(53, 224, 196, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: modal-in 180ms ease-out;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-eyebrow {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(53, 224, 196, 0.14);
+  color: var(--teal-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.modal-card h2 {
+  margin: 14px 0 6px;
+  font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  font-size: 27px;
+  line-height: 1.15;
+}
+
+.modal-text {
+  margin: 0 0 18px;
+  color: var(--mist);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.name-input {
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(120, 230, 210, 0.28);
+  background: rgba(4, 14, 21, 0.8);
+  color: var(--ivory);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  outline: none;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.name-input::placeholder {
+  color: rgba(167, 196, 208, 0.5);
+  font-weight: 600;
+}
+
+.name-input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px rgba(53, 224, 196, 0.12);
+}
+
+.name-error {
+  min-height: 18px;
+  margin: 8px 2px 0;
+  color: #ff9b7d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.btn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #4be8cf, #1fa79e);
+  color: #052a26;
+  box-shadow: 0 6px 18px rgba(53, 224, 196, 0.28);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ivory);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}

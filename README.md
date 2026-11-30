@@ -67,6 +67,14 @@ Não existe moeda de compra de Floraunas. O ciclo é:
 A máquina também terá uma segunda função: produzir um **Sol mais forte**, usado
 para **aprimorar** as Floraunas.
 
+### Valores usados no protótipo
+
+| Ação | Custo |
+| --- | --- |
+| Converter Sóis em eletricidade | 5 Sóis → 1 eletricidade |
+| Abrir uma cápsula de Florauna | 1 eletricidade |
+| Forjar um Sol Forte (aprimorar Florauna) | 4 eletricidade |
+
 ## 5. Personagem e tutorial
 
 O jogador cria o próprio personagem, escolhendo apelido e personalizando a
@@ -116,7 +124,7 @@ A ponte tem interface própria, acessada ao clicar nela no mapa.
 
 ## 8. Combate
 
-Campo de batalha 2D organizado em grid (referência do protótipo: **9×5**).
+Campo de batalha 2D organizado em grid **9×5** (já implementado).
 
 O jogador precisa entender:
 
@@ -126,27 +134,47 @@ O jogador precisa entender:
 - quais criaturas estão sendo atingidas;
 - quando uma habilidade está sendo usada.
 
+### Regras do protótipo atual
+
+- O campo é dividido em 9 colunas × 5 linhas.
+- As **3 colunas da esquerda** são a área de plantio das Floraunas.
+- Os Carniceiros entram pela direita e caminham pela linha até encontrar uma
+  Florauna (a atacam) ou atravessar o campo (perde-se 1 vida).
+- A Árvore-Coruja de Maçã ataca inimigos da **mesma linha** dentro do alcance:
+  maçãs (dano médio) e, em seguida, sementes (dano menor).
+- São 3 ondas. A batalha termina em vitória ou quando as 3 vidas acabam.
+- Um Sol Forte pode ser usado em cima de uma Florauna para aprimorá-la.
+
 Cada Florauna respeita suas características, tempo de recuperação e equilíbrio.
 
 ## 9. Estado do desenvolvimento
 
-### Concluído na nova base (Phaser + TypeScript + Vite)
+### Concluído (HTML + CSS + JavaScript puro)
 
-- [x] Estrutura do projeto e escala responsiva (PC e celular)
+- [x] Estrutura do projeto e escala responsiva (PC e celular, com aviso de giro)
 - [x] Menu principal com Kennedyto
 - [x] Criação de personagem (apelido, pelagem, orelhas, acessório)
 - [x] Mapa do reino com regiões clicáveis e bloqueios
 - [x] Tela da Cidade Tecnológica
 - [x] Interface própria da Ponte Agaxurisal (6 fases + mecânica dos lados)
 - [x] Persistência local de perfil e progresso
+- [x] Campo de batalha visual (grid 9×5)
+- [x] Ciclo de energia jogável (Sóis → máquina → eletricidade → cápsulas)
+- [x] Segunda função da máquina: Sol Forte para aprimorar Floraunas
+- [x] Primeira Florauna jogável: Árvore-Coruja de Maçã
+- [x] Inimigo básico: Carniceiro de Magma
+- [x] Três ondas, vitória, derrota e reinício da batalha
+
+O jogo roda **sem instalação e sem build**: nenhum framework, nenhum
+`npm install`, nenhuma compilação.
 
 ### Em desenvolvimento
 
-- [ ] Campo de batalha visual (grid 9×5)
-- [ ] Ciclo de energia jogável (Sóis → máquina → eletricidade → cápsulas)
-- [ ] Floraunas jogáveis, começando pela Árvore-Coruja de Maçã
 - [ ] Fases da Cidade Tecnológica e da Ponte Agaxurisal
+- [ ] Mais Floraunas (Orquídea Negra Serpente, Florauna do Sol)
+- [ ] Chefe da Região Vulcânica e erupção
 - [ ] Direção de arte final a partir das referências visuais
+- [ ] Ajuste de equilíbrio (vida, dano, tempo de recarga)
 
 ### Pendências de decisão
 
@@ -158,51 +186,50 @@ Cada Florauna respeita suas características, tempo de recuperação e equilíbr
 ## 10. Estrutura do projeto
 
 ```
-index.html
-package.json
-tsconfig.json
-vite.config.ts
-public/favicon.svg
-src/main.ts
-src/styles.css
-src/game/theme.ts
-src/game/state.ts
-src/game/dev.ts
-src/game/regions.ts
-src/game/art/avatar.ts
-src/game/art/kennedyto.ts
-src/game/art/regionIcons.ts
-src/game/art/benedito.ts
-src/game/ui/widgets.ts
-src/game/ui/nameModal.ts
-src/game/ui/helpModal.ts
-src/game/scenes/BootScene.ts
-src/game/scenes/MenuScene.ts
-src/game/scenes/CharacterScene.ts
-src/game/scenes/MapScene.ts
-src/game/scenes/RegionScene.ts
-src/game/scenes/BridgeScene.ts
+index.html          entrada do jogo (abra este arquivo)
+styles.css          página, letreiro e modais em HTML
+favicon.svg
+js/engine.js        motor 2D em Canvas (nós, gráficos, texto, tweens, tempo)
+js/theme.js         paleta, fontes e nomes das cenas
+js/dev.js           regiões liberadas para teste
+js/state.js         perfil e progresso no localStorage
+js/regions.js       dados das regiões
+js/art.js           desenhos vetoriais (personagem, Kennedyto, Floraunas)
+js/ui.js            botões, painéis, chips, avisos e modais
+js/scenes/menu.js
+js/scenes/character.js
+js/scenes/map.js
+js/scenes/region.js
+js/scenes/bridge.js
+js/scenes/battle.js
+js/main.js          registra as cenas e inicia o jogo
 ```
 
-Base 1600×900 com escala responsiva (`Scale.FIT` + `CENTER_BOTH`), desenhada
-com formas vetoriais — sem depender de imagens externas nesta etapa.
+A pasta `src/` e os arquivos `package.json`, `tsconfig.json` e
+`vite.config.ts` são a versão antiga em Phaser + TypeScript. Eles **não** são
+usados pelo jogo atual e podem ser removidos quando não forem mais necessários.
+
+Base 1600×900 com escala responsiva, desenhada com formas vetoriais — sem
+depender de imagens externas nesta etapa.
 
 ## 11. Como rodar
 
-```bash
-npm install
-npm run dev
-```
+Basta abrir `index.html` no navegador (duplo clique). No Windows, o atalho
+`iniciar-jogo.bat` faz o mesmo.
 
-Para gerar a versão final:
+### Publicar no Render (site estático)
 
-```bash
-npm run build
-```
+1. Envie a pasta do jogo para um repositório no GitHub.
+2. No Render, escolha **New → Static Site** e conecte o repositório.
+3. Em **Build Command**, deixe vazio.
+4. Em **Publish Directory**, use `.` (a raiz do repositório).
+5. Salve. O Render publica `index.html` e a pasta `js/` automaticamente.
+
+O arquivo `render.yaml` já traz essa configuração pronta.
 
 ## 12. Próximos passos
 
 1. Aplicar as referências visuais (menu, mapa, ponte e campo de batalha).
-2. Construir o campo de batalha 9×5 com a Árvore-Coruja de Maçã.
-3. Implementar o ciclo de energia.
+2. Criar a segunda Florauna (Orquídea Negra Serpente) e o sistema de sinergia.
+3. Transformar o treino da Cidade Tecnológica em fases com progressão.
 4. Conectar as fases da Ponte Agaxurisal ao mapa.
