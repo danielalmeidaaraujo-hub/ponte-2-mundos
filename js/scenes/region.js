@@ -17,6 +17,7 @@
     }
 
     create(data) {
+      P2M.audio.startMusic('map');
       const region = getRegion(data && data.regionId);
       this.region = region;
 

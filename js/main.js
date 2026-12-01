@@ -10,11 +10,24 @@
 
     const canvas = document.createElement('canvas');
     canvas.id = 'game-canvas';
-    canvas.setAttribute('aria-label', 'Jogo Florauna');
+    canvas.setAttribute('aria-label', 'The Hidden Ember: A Brasa Oculta');
     app.appendChild(canvas);
 
     const game = new P2M.engine.Game(canvas);
     P2M.game = game;
+
+    // O navegador só libera áudio depois de um gesto do jogador.
+    const unlockAudio = () => P2M.audio.unlock();
+    global.addEventListener('pointerdown', unlockAudio, { passive: true });
+    global.addEventListener('keydown', (event) => {
+      P2M.audio.unlock();
+      if (event.key === 'm' || event.key === 'M') {
+        const muted = P2M.audio.toggleMute();
+        if (game.current) {
+          P2M.ui.showToast(game.current, muted ? 'Som desligado' : 'Som ligado', 0x8df6e2);
+        }
+      }
+    });
 
     const S = P2M.theme.SCENES;
     game.register(S.menu, P2M.scenes.menu);

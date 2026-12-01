@@ -88,7 +88,10 @@
           duration: 100,
           ease: 'Quad.easeOut',
         });
-        if (wasPressed && !this.disabled && this.onClick) this.onClick();
+        if (wasPressed && !this.disabled && this.onClick) {
+          P2M.audio.play('click');
+          this.onClick();
+        }
       });
 
       this.redraw();
@@ -429,6 +432,45 @@
     });
   }
 
+  /** Mensagem do Administrador: personagem que recebe o jogador e explica o reino. */
+  function openAdminModal(scene, opts) {
+    opts = opts || {};
+    openModal(scene, 760, 560, (body, close) => {
+      const portrait = P2M.art.buildAdministrador(scene, 0, -196, 0.56);
+      body.add(portrait);
+
+      body.add(
+        scene.add
+          .text(0, -44, opts.title || 'Administrador', T.titleStyle(30, PALETTE.goldSoft))
+          .setOrigin(0.5),
+      );
+
+      body.add(
+        scene.add
+          .text(0, 8, opts.message || '', {
+            ...T.textStyle(18, PALETTE.ivory),
+            wordWrap: { width: 560, useAdvancedWrap: true },
+            align: 'center',
+            lineSpacing: 6,
+          })
+          .setOrigin(0.5, 0),
+      );
+
+      body.add(
+        new GameButton(scene, 0, 200, {
+          width: 240,
+          height: 54,
+          label: opts.buttonLabel || 'Entendi',
+          fontSize: 19,
+          onClick: () => {
+            close();
+            if (opts.onClose) opts.onClose();
+          },
+        }),
+      );
+    });
+  }
+
   // ---------------------------------------------------------- modal de apelido
 
   let nameHandler = null;
@@ -540,6 +582,7 @@
     showToast,
     openModal,
     openHelpModal,
+    openAdminModal,
     openNameModal,
   };
 })(window);

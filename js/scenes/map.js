@@ -6,12 +6,13 @@
   const E = P2M.engine;
   const T = P2M.theme;
   const PALETTE = T.PALETTE;
-  const { GameButton, createPill, drawPanel, openModal, openHelpModal } = P2M.ui;
-  const { buildAvatar, drawPadlock, drawRegionIcon } = P2M.art;
-  const { getSave, isRegionUnlocked, resetProgress } = P2M.state;
-  const { MAP_BRANCH, MAP_ROUTE, REGIONS, getRegion } = P2M.regions;
+  const { GameButton, createPill, drawPanel, openModal, openAdminModal, openHelpModal, showToast } = P2M.ui;
+  const { buildAvatar, buildKennedyto, drawPadlock, drawRegionIcon } = P2M.art;
+  const { getSave, getFlag, isRegionUnlocked, resetProgress, setFlag } = P2M.state;
+  const { MAP_LINKS, REGIONS, getRegion } = P2M.regions;
 
   const PANEL = { x: 60, y: 112, w: 1480, h: 730 };
+  const FOGGED_IDS = ['lago', 'rio-lotus', 'picos-congelados', 'vulcao'];
 
   const LAND = [
     [200, 640],
@@ -56,6 +57,7 @@
     }
 
     create() {
+      P2M.audio.startMusic('map');
       const save = getSave();
       if (!save.profile) {
         this.scene.start(T.SCENES.character);
@@ -68,8 +70,128 @@
       this.buildPanelArt();
       this.buildPath();
       this.buildNodes();
+      this.buildFog();
       this.buildHeader(save.profile.nickname);
       this.buildFooter();
+      this.maybeShowAdminIntro();
+    }
+
+    /** Primeira visita: o Administrador recebe e depois Kennedyto conduz o tutorial. */
+    maybeShowAdminIntro() {
+      const needsTutorial = !getFlag('tutorialDone');
+
+      if (!getFlag('adminIntro')) {
+        setFlag('adminIntro', true);
+        this.time.delayedCall(420, () => {
+          openAdminModal(this, {
+            title: 'Bem-vindo ao reino',
+            message:
+              'Eu sou o Administrador deste mundo. Use Personalizar para criar seu explorador, toque nas regiões para explorar e não estranhe a névoa: ela esconde lugares que ainda não estão prontos. Kennedyto cuida das instruções daqui pra frente.',
+            buttonLabel: 'Vamos lá',
+            onClose: () => {
+              if (needsTutorial) this.startTutorial();
+            },
+          });
+        });
+        return;
+      }
+
+      if (needsTutorial) this.time.delayedCall(420, () => this.startTutorial());
+    }
+
+    /** Tutorial curto do Kennedyto: menu, personagem, regiões, missão e mecânicas. */
+    startTutorial() {
+      if (getFlag('tutorialDone')) return;
+
+      const steps = [
+        {
+          title: 'Kennedyto, seu guia',
+          text: 'Olá! Eu sou Kennedyto, o guia holográfico do reino. Vou te acompanhar do primeiro passo até a Brasa Oculta. São só alguns pontos rápidos.',
+        },
+        {
+          title: 'O menu',
+          text: 'No canto superior direito fica o Menu. Abrir o menu nunca apaga seu progresso. Para apagar, existe uma opção separada, com confirmação do que será perdido.',
+        },
+        {
+          title: 'Seu personagem',
+          text: 'O botão Personalizar fica sempre no topo do mapa. Toque nele para mudar a aparência do seu explorador quando quiser — as escolhas ficam salvas neste dispositivo.',
+        },
+        {
+          title: 'As regiões',
+          text: 'Toque em uma região para explorar. As que ainda não abriram mostram um cadeado e uma mensagem do Administrador explicando o que falta para liberar.',
+        },
+        {
+          title: 'Sua primeira missão',
+          text: 'Comece pela Cidade Tecnológica e siga para a Ponte Agachuriçal. Do outro lado ficam as Casas Antigas — e a Grécia Antiga precisa de ajuda.',
+        },
+        {
+          title: 'As Floraunas',
+          text: 'Na batalha, colete Sóis, transforme 5 Sóis em eletricidade e use cápsulas para plantar Floraunas. Elas defendem o reino enquanto você avança.',
+        },
+        {
+          title: 'Tudo pronto',
+          text: 'Agora a evolução das Floraunas está liberada. Conte comigo: se precisar rever algo, o Menu tem a opção "Como funciona".',
+        },
+      ];
+
+      let index = 0;
+      openModal(this, 800, 620, (body, close) => {
+        body.add(buildKennedyto(this, 0, -208, 0.42, false));
+
+        const title = this.add.text(0, -64, '', T.titleStyle(27, PALETTE.tealSoft)).setOrigin(0.5);
+        const text = this.add
+          .text(0, -22, '', {
+            ...T.textStyle(17, PALETTE.ivory),
+            wordWrap: { width: 620, useAdvancedWrap: true },
+            align: 'center',
+            lineSpacing: 6,
+          })
+          .setOrigin(0.5, 0);
+        const counter = this.add.text(0, 176, '', T.textStyle(12, PALETTE.mist)).setOrigin(0.5).setAlpha(0.7);
+
+        const finish = () => {
+          setFlag('tutorialDone', true);
+          P2M.audio.play('confirm');
+          close();
+          showToast(this, 'Tutorial concluído. A evolução das Floraunas está liberada!', PALETTE.teal);
+        };
+
+        const nextButton = new GameButton(this, 96, 218, {
+          width: 220,
+          height: 54,
+          label: 'Próximo',
+          fontSize: 19,
+          onClick: () => {
+            index += 1;
+            if (index >= steps.length) {
+              finish();
+              return;
+            }
+            render();
+          },
+        });
+
+        const skipButton = new GameButton(this, -132, 218, {
+          width: 150,
+          height: 54,
+          label: 'Pular',
+          variant: 'ghost',
+          fontSize: 17,
+          onClick: finish,
+        });
+
+        body.add([title, text, counter, skipButton, nextButton]);
+
+        const render = () => {
+          const step = steps[index];
+          title.setText(step.title);
+          text.setText(step.text);
+          counter.setText(index + 1 + ' / ' + steps.length);
+          nextButton.setLabel(index === steps.length - 1 ? 'Concluir' : 'Próximo');
+        };
+
+        render();
+      });
     }
 
     buildBackground() {
@@ -182,12 +304,12 @@
     buildLegend() {
       const x = 1310;
       const y = 150;
-      const g = this.add.graphics().setDepth(2);
+      const g = this.add.graphics().setDepth(30);
 
       this.add
         .text(x, y, 'LEGENDA', Object.assign(T.textStyle(11, PALETTE.mist), { fontStyle: 'bold' }))
         .setAlpha(0.7)
-        .setDepth(3);
+        .setDepth(31);
 
       const entries = [
         { label: 'Disponível', color: PALETTE.teal },
@@ -199,12 +321,12 @@
         g.fillCircle(x + 6, ey, 5);
         g.lineStyle(1, entry.color, 0.4);
         g.strokeCircle(x + 6, ey, 8);
-        this.add.text(x + 20, ey - 8, entry.label, T.textStyle(12, PALETTE.mist)).setDepth(3);
+        this.add.text(x + 20, ey - 8, entry.label, T.textStyle(12, PALETTE.mist)).setDepth(31);
       });
 
       const ly = y + 28 + entries.length * 26;
       drawPadlock(g, x + 6, ly - 2, 0.55);
-      this.add.text(x + 20, ly - 8, 'Bloqueada', T.textStyle(12, PALETTE.mist)).setDepth(3);
+      this.add.text(x + 20, ly - 8, 'Bloqueada', T.textStyle(12, PALETTE.mist)).setDepth(31);
     }
 
     buildPath() {
@@ -234,16 +356,120 @@
         }
       };
 
-      MAP_ROUTE.forEach((id, index) => {
-        if (index === 0) return;
-        drawSegment(MAP_ROUTE[index - 1], id, index % 2 === 0 ? 1 : -1);
+      MAP_LINKS.forEach(([fromId, toId], index) => {
+        drawSegment(fromId, toId, index % 2 === 0 ? 1 : -1);
       });
-
-      drawSegment(MAP_BRANCH[0], MAP_BRANCH[1], 1);
     }
 
     buildNodes() {
       REGIONS.forEach((region) => this.createNode(region));
+    }
+
+    /**
+     * Névoa do reino: cobre o mapa a partir do Lago. É composta por várias
+     * camadas suaves (não um retângulo cinza), deixando pontas e silhuetas.
+     */
+    buildFog() {
+      const rnd = seededRandom('nevoa-do-reino');
+      const FOGGED = FOGGED_IDS;
+
+      /** Elipse com borda suave: três camadas concêntricas. */
+      const soft = (g, x, y, w, h, color, alpha) => {
+        g.fillStyle(color, alpha * 0.4);
+        g.fillEllipse(x, y, w * 1.16, h * 1.18);
+        g.fillStyle(color, alpha * 0.75);
+        g.fillEllipse(x, y, w, h);
+        g.fillStyle(color, alpha);
+        g.fillEllipse(x, y, w * 0.82, h * 0.8);
+      };
+
+      // 1. Tinta de base sobre o terreno enevoado (atrás dos nós).
+      const base = this.add.graphics().setDepth(6);
+      soft(base, 1030, 330, 480, 300, 0x0a2230, 0.5);
+      soft(base, 1220, 470, 440, 330, 0x0a2230, 0.46);
+      soft(base, 1300, 660, 320, 260, 0x0a2230, 0.4);
+
+      // 2. Silhuetas escuras de Lago e Rio de Lótus (forma visível, detalhe oculto).
+      ['lago', 'rio-lotus'].forEach((id) => {
+        const region = getRegion(id);
+        if (!region) return;
+        const s = this.add.graphics().setDepth(21);
+        s.fillStyle(0x04121b, 0.8);
+        s.fillCircle(region.map.x, region.map.y, 50);
+        s.fillStyle(0x04121b, 0.58);
+        s.fillRoundedRect(region.map.x - 64, region.map.y + 66, 128, 30, 15);
+      });
+
+      // 3. Frente de névoa em camadas. As posições evitam as pontas dos Picos
+      //    e a parte superior do Vulcão, para que continuem visíveis.
+      const front = this.add.graphics().setDepth(22);
+      const puffs = [
+        [930, 210, 220, 130, 0x16323f, 0.5],
+        [1040, 200, 260, 130, 0x102a36, 0.52],
+        [1180, 195, 260, 140, 0x16323f, 0.55],
+        [1300, 230, 240, 150, 0x102a36, 0.5],
+        [890, 330, 220, 190, 0x102a36, 0.7],
+        [1180, 280, 240, 200, 0x16323f, 0.7],
+        [1270, 400, 220, 220, 0x102a36, 0.52],
+        [1050, 430, 220, 190, 0x16323f, 0.7],
+        [1120, 480, 260, 200, 0x102a36, 0.5],
+        [990, 540, 220, 170, 0x16323f, 0.44],
+        [1310, 660, 280, 240, 0x0d2330, 0.72],
+      ];
+      puffs.forEach(([x, y, w, h, c, a]) => soft(front, x, y, w, h, c, a));
+
+      // 4. Fiapos claros e bordas iluminadas: dão textura à névoa.
+      const wisps = this.add.graphics().setDepth(23);
+      for (let i = 0; i < 30; i += 1) {
+        const x = 820 + rnd() * 570;
+        const y = 170 + rnd() * 500;
+        soft(wisps, x, y, 60 + rnd() * 120, 14 + rnd() * 22, 0x8fb2c0, 0.05 + rnd() * 0.05);
+      }
+      soft(wisps, 950, 236, 210, 40, 0xc3dbe2, 0.12);
+      soft(wisps, 1180, 306, 240, 44, 0xc3dbe2, 0.1);
+      soft(wisps, 1060, 372, 150, 26, 0xb6d2da, 0.08);
+
+      // 5. Halo leve sobre o Pântano, que fica na fronteira da névoa.
+      const swamp = this.add.graphics().setDepth(21);
+      soft(swamp, 676, 404, 140, 110, 0x123a34, 0.24);
+
+      // 6. Cadeados e nomes continuam legíveis acima da névoa.
+      FOGGED.forEach((id) => {
+        const region = getRegion(id);
+        if (!region) return;
+        const badge = this.add.graphics().setDepth(24);
+        badge.fillStyle(0x081820, 0.9);
+        badge.fillCircle(region.map.x + 44, region.map.y - 44, 19);
+        badge.lineStyle(2, PALETTE.gold, 0.7);
+        badge.strokeCircle(region.map.x + 44, region.map.y - 44, 19);
+        drawPadlock(badge, region.map.x + 44, region.map.y - 42, 0.9);
+
+        this.add
+          .text(region.map.x, region.map.y + 82, region.short, Object.assign(T.textStyle(14, 0xdcebee), {
+            fontStyle: 'bold',
+          }))
+          .setOrigin(0.5)
+          .setDepth(24)
+          .setAlpha(0.55);
+      });
+
+      // 7. Deriva lenta: a névoa respira sem chamar atenção.
+      this.tweens.add({
+        targets: front,
+        alpha: { from: 0.86, to: 1 },
+        duration: 5200,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+      this.tweens.add({
+        targets: wisps,
+        x: { from: -10, to: 10 },
+        duration: 6800,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
     }
 
     createNode(region) {
@@ -271,7 +497,7 @@
       plate.fillCircle(0, 0, 58);
       plate.lineStyle(2, region.accent, unlocked ? 0.75 : 0.3);
       plate.strokeCircle(0, 0, 58);
-      plate.fillStyle(region.accent, unlocked ? 0.1 : 0.04);
+      plate.fillStyle(region.accent, unlocked ? 0.1 : 0.07);
       plate.fillCircle(0, 0, 50);
       container.add(plate);
 
@@ -280,17 +506,12 @@
       container.add(icon);
 
       if (!unlocked) {
-        const shade = this.add.graphics();
-        shade.fillStyle(0x030a10, 0.55);
-        shade.fillCircle(0, 0, 52);
-        container.add(shade);
-
         const lockBadge = this.add.graphics();
-        lockBadge.fillStyle(0x0a1a24, 1);
-        lockBadge.fillCircle(40, -40, 17);
-        lockBadge.lineStyle(1.5, PALETTE.line, 0.8);
-        lockBadge.strokeCircle(40, -40, 17);
-        drawPadlock(lockBadge, 40, -38, 0.85);
+        lockBadge.fillStyle(0x081820, 0.92);
+        lockBadge.fillCircle(44, -44, 20);
+        lockBadge.lineStyle(2, PALETTE.gold, 0.75);
+        lockBadge.strokeCircle(44, -44, 20);
+        drawPadlock(lockBadge, 44, -42, 0.95);
         container.add(lockBadge);
       }
 
@@ -299,7 +520,7 @@
           0,
           82,
           region.short,
-          Object.assign(T.textStyle(16, unlocked ? PALETTE.ivory : PALETTE.mist), {
+          Object.assign(T.textStyle(16, unlocked ? PALETTE.ivory : 0xd8e6ea), {
             fontStyle: 'bold',
           }),
         )
@@ -313,6 +534,20 @@
       labelBg.strokeRoundedRect(-labelW / 2, 68, labelW, 28, 14);
 
       container.add([labelBg, labelText]);
+
+      if (FOGGED_IDS.indexOf(region.id) >= 0) {
+        // As regiões enevoadas recebem o nome acima da névoa em buildFog().
+        labelText.setVisible(false);
+        labelBg.setVisible(false);
+      } else {
+        // Nome sempre legível, acima da névoa e do terreno.
+        container.remove(labelBg);
+        container.remove(labelText);
+        this.add.existing(labelBg);
+        this.add.existing(labelText);
+        labelBg.setPosition(region.map.x, region.map.y).setDepth(24);
+        labelText.setPosition(region.map.x, region.map.y + 82).setDepth(24);
+      }
 
       if (region.kind === 'event') {
         container.add(
@@ -366,7 +601,15 @@
       this.add
         .text(136, 44, nickname, Object.assign(T.textStyle(21, PALETTE.ivory), { fontStyle: 'bold' }))
         .setDepth(41);
-      this.add.text(136, 70, 'Explorador do reino', T.textStyle(13, PALETTE.mist)).setDepth(41).setAlpha(0.8);
+      this.add
+        .text(136, 70, 'Explorador do reino · toque para conversar', T.textStyle(12, PALETTE.mist))
+        .setDepth(41)
+        .setAlpha(0.8);
+
+      const avatarHit = this.add.rectangle(240, 61, 384, 74, 0x000000, 0).setDepth(42);
+      avatarHit.setInteractive(new E.Rectangle(-192, -37, 384, 74), E.Rectangle.Contains);
+      avatarHit.setCursor('pointer');
+      avatarHit.on('pointerup', () => this.openCharacterDialog());
 
       this.add
         .text(T.GAME_WIDTH / 2, 40, 'Mapa do Reino', T.titleStyle(33, PALETTE.ivory))
@@ -377,9 +620,21 @@
         .setOrigin(0.5)
         .setDepth(41);
 
-      new GameButton(this, 1508, 60, {
+      new GameButton(this, 1310, 56, {
+        width: 200,
+        height: 50,
+        label: 'Personalizar',
+        variant: 'ghost',
+        fontSize: 18,
+        onClick: () => {
+          this.cameras.main.fadeOut(200, 6, 16, 26);
+          this.time.delayedCall(210, () => this.scene.start(T.SCENES.character));
+        },
+      }).setDepth(42);
+
+      new GameButton(this, 1508, 56, {
         width: 150,
-        height: 54,
+        height: 50,
         label: 'Menu',
         variant: 'ghost',
         fontSize: 19,
@@ -402,7 +657,7 @@
 
     openRegion(region) {
       this.cameras.main.fadeOut(220, 6, 16, 26);
-      const isBridge = region.id === 'ponte-agachurisso';
+      const isBridge = region.id === 'ponte-agachurical';
       this.time.delayedCall(230, () => {
         if (isBridge) this.scene.start(T.SCENES.bridge);
         else this.scene.start(T.SCENES.region, { regionId: region.id });
@@ -410,62 +665,89 @@
     }
 
     openLocked(region) {
-      openModal(this, 660, 500, (body, close) => {
-        const emblem = this.add.container(0, -142).setScale(1.25);
-        const g = this.add.graphics();
-        drawRegionIcon(g, region.id);
-        emblem.add(g);
-        body.add(emblem);
+      P2M.audio.play('error');
+      openAdminModal(this, {
+        title: region.name,
+        message:
+          region.lockedLine ||
+          'Ei, essa região ainda está bloqueada! Continue sua jornada e descubra o que está esperando por você nas próximas áreas.',
+        buttonLabel: 'Continuar jornada',
+      });
+    }
 
-        body.add(this.add.text(0, -42, region.name, T.titleStyle(28, PALETTE.ivory)).setOrigin(0.5));
-        body.add(createPill(this, 0, 4, 'Ainda bloqueada', { color: PALETTE.gold, fontSize: 12 }));
+    /** Diálogo do personagem no mapa: três escolhas de fala. */
+    openCharacterDialog() {
+      const save = getSave();
+      if (!save.profile) return;
+      const profile = save.profile;
 
+      const replies = {
+        feeling:
+          'Sinceramente? Às vezes eu acho que não sou bom o bastante para isso. Mas alguma coisa me diz que eu preciso tentar.',
+        mission:
+          'Siga até a Ponte Agachuriçal. Do outro lado ficam as Casas Antigas — e a Grécia Antiga precisa de ajuda.',
+        hello: 'Oi! Cuidado com os Carniceiros de Magma. E obrigado por passar aqui para conversar.',
+      };
+
+      openModal(this, 720, 580, (body, close) => {
+        body.add(buildAvatar(this, 0, -150, profile.look, 0.42));
+
+        body.add(this.add.text(0, -38, profile.nickname, T.titleStyle(26, PALETTE.ivory)).setOrigin(0.5));
         body.add(
           this.add
-            .text(
-              0,
-              40,
-              region.summary,
-              Object.assign(T.textStyle(16, PALETTE.mist), {
-                wordWrap: { width: 500, useAdvancedWrap: true },
-                align: 'center',
-                lineSpacing: 5,
-              }),
-            )
-            .setOrigin(0.5, 0),
-        );
-
-        body.add(
-          this.add
-            .text(
-              0,
-              148,
-              'As regiões são liberadas conforme a história avança.',
-              T.textStyle(13, PALETTE.tealSoft),
-            )
+            .text(0, -4, 'Explorador do reino', T.textStyle(13, PALETTE.mist))
             .setOrigin(0.5)
-            .setAlpha(0.85),
+            .setAlpha(0.8),
         );
 
-        body.add(
-          new GameButton(this, 0, 196, {
-            width: 190,
-            height: 50,
-            label: 'Entendi',
-            fontSize: 18,
-            onClick: close,
-          }),
-        );
+        const speech = this.add
+          .text(0, 24, 'O que você quer dizer?', {
+            ...T.textStyle(16, PALETTE.ivory),
+            wordWrap: { width: 560, useAdvancedWrap: true },
+            align: 'center',
+            lineSpacing: 5,
+          })
+          .setOrigin(0.5, 0);
+        body.add(speech);
+
+        const options = [
+          { label: 'Como você está se sentindo?', reply: replies.feeling },
+          { label: 'O que devo fazer agora?', reply: replies.mission },
+          { label: 'Só passei para dizer oi.', reply: replies.hello },
+        ];
+
+        options.forEach((option, index) => {
+          body.add(
+            new GameButton(this, 0, 140 + index * 56, {
+              width: 520,
+              height: 46,
+              label: option.label,
+              variant: 'ghost',
+              fontSize: 17,
+              onClick: () => speech.setText(option.reply),
+            }),
+          );
+        });
       });
     }
 
     openMenu(nickname) {
-      openModal(this, 640, 580, (body, close) => {
-        body.add(this.add.text(0, -238, 'Menu', T.titleStyle(34, PALETTE.ivory)).setOrigin(0.5));
-        body.add(this.add.text(0, -196, nickname, T.textStyle(15, PALETTE.mist)).setOrigin(0.5));
+      openModal(this, 640, 560, (body, close) => {
+        body.add(this.add.text(0, -228, 'Menu', T.titleStyle(34, PALETTE.ivory)).setOrigin(0.5));
+        body.add(this.add.text(0, -192, nickname, T.textStyle(15, PALETTE.mist)).setOrigin(0.5));
 
         body.add(
-          new GameButton(this, 0, -132, {
+          new GameButton(this, 0, -140, {
+            width: 460,
+            height: 56,
+            label: 'Continuar jornada',
+            fontSize: 20,
+            onClick: close,
+          }),
+        );
+
+        body.add(
+          new GameButton(this, 0, -78, {
             width: 460,
             height: 56,
             label: 'Como funciona',
@@ -479,7 +761,7 @@
         );
 
         body.add(
-          new GameButton(this, 0, -60, {
+          new GameButton(this, 0, -16, {
             width: 460,
             height: 56,
             label: 'Editar personagem',
@@ -493,12 +775,39 @@
         );
 
         body.add(
-          new GameButton(this, 0, 12, {
+          new GameButton(this, 0, 46, {
             width: 460,
             height: 56,
-            label: 'Apagar progresso',
-            variant: 'danger',
+            label: 'Voltar ao início',
+            variant: 'ghost',
             fontSize: 20,
+            onClick: () => {
+              close();
+              this.cameras.main.fadeOut(220, 6, 16, 26);
+              this.time.delayedCall(230, () => this.scene.start(T.SCENES.menu));
+            },
+          }),
+        );
+
+        const divider = this.add.graphics();
+        divider.lineStyle(1.5, PALETTE.line, 0.5);
+        divider.lineBetween(-210, 92, 210, 92);
+        body.add(divider);
+
+        body.add(
+          this.add
+            .text(0, 104, 'OPÇÕES DA CONTA', Object.assign(T.textStyle(11, PALETTE.mist), { fontStyle: 'bold' }))
+            .setOrigin(0.5)
+            .setAlpha(0.6),
+        );
+
+        body.add(
+          new GameButton(this, 0, 138, {
+            width: 300,
+            height: 40,
+            label: 'Apagar progresso…',
+            variant: 'ghost',
+            fontSize: 15,
             onClick: () => {
               close();
               this.time.delayedCall(200, () => this.openResetConfirm());
@@ -507,35 +816,25 @@
         );
 
         body.add(
-          new GameButton(this, 0, 92, {
-            width: 460,
-            height: 56,
-            label: 'Fechar',
-            fontSize: 20,
-            onClick: close,
-          }),
-        );
-
-        body.add(
           this.add
-            .text(0, 196, 'O progresso é salvo neste dispositivo.', T.textStyle(12, PALETTE.mist))
+            .text(0, 176, 'O progresso é salvo neste dispositivo.', T.textStyle(12, PALETTE.mist))
             .setOrigin(0.5)
-            .setAlpha(0.65),
+            .setAlpha(0.55),
         );
       });
     }
 
     openResetConfirm() {
-      openModal(this, 580, 380, (body, close) => {
-        body.add(this.add.text(0, -120, 'Apagar progresso?', T.titleStyle(28, PALETTE.ivory)).setOrigin(0.5));
+      openModal(this, 620, 460, (body, close) => {
+        body.add(this.add.text(0, -170, 'Apagar todo o progresso?', T.titleStyle(28, PALETTE.ivory)).setOrigin(0.5));
         body.add(
           this.add
             .text(
               0,
-              -52,
-              'Isso remove o personagem e o progresso salvo neste dispositivo. Não é possível desfazer.',
+              -112,
+              'Isso apaga o personagem e a aparência escolhida, as fases concluídas e as regiões desbloqueadas. O progresso fica salvo apenas neste dispositivo e não pode ser recuperado.',
               Object.assign(T.textStyle(16, PALETTE.mist), {
-                wordWrap: { width: 460, useAdvancedWrap: true },
+                wordWrap: { width: 500, useAdvancedWrap: true },
                 align: 'center',
                 lineSpacing: 5,
               }),
@@ -544,8 +843,8 @@
         );
 
         body.add(
-          new GameButton(this, -122, 96, {
-            width: 210,
+          new GameButton(this, -120, 110, {
+            width: 220,
             height: 52,
             label: 'Cancelar',
             variant: 'ghost',
@@ -554,12 +853,12 @@
           }),
         );
         body.add(
-          new GameButton(this, 122, 96, {
-            width: 210,
+          new GameButton(this, 120, 110, {
+            width: 220,
             height: 52,
-            label: 'Apagar',
+            label: 'Sim, apagar tudo',
             variant: 'danger',
-            fontSize: 18,
+            fontSize: 17,
             onClick: () => {
               resetProgress();
               close();

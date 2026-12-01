@@ -18,7 +18,7 @@
   }
 
   function freshSave() {
-    return { version: 1, profile: null, unlockedRegions: DEFAULT_UNLOCKED.slice() };
+    return { version: 1, profile: null, unlockedRegions: DEFAULT_UNLOCKED.slice(), flags: {} };
   }
 
   function readStorage() {
@@ -39,6 +39,7 @@
           Array.isArray(parsed.unlockedRegions) && parsed.unlockedRegions.length
             ? parsed.unlockedRegions.filter((id) => typeof id === 'string')
             : DEFAULT_UNLOCKED.slice(),
+        flags: parsed.flags && typeof parsed.flags === 'object' ? parsed.flags : {},
       };
     } catch (err) {
       return freshSave();
@@ -74,8 +75,26 @@
     );
   }
 
+  function unlockRegion(regionId) {
+    const data = getSave();
+    if (data.unlockedRegions.indexOf(regionId) < 0) {
+      data.unlockedRegions.push(regionId);
+      persist();
+    }
+  }
+
   function resetProgress() {
     cache = freshSave();
+    persist();
+  }
+
+  function getFlag(name) {
+    return !!getSave().flags[name];
+  }
+
+  function setFlag(name, value) {
+    const data = getSave();
+    data.flags[name] = !!value;
     persist();
   }
 
@@ -84,6 +103,9 @@
     getSave,
     saveProfile,
     isRegionUnlocked,
+    unlockRegion,
     resetProgress,
+    getFlag,
+    setFlag,
   };
 })(window);

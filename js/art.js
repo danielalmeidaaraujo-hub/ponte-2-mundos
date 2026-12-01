@@ -20,9 +20,33 @@
     { name: 'Carvão', base: 0x4a5560, shade: 0x333c46, muzzle: 0xc9d3d8, inner: 0xc79a95 },
     { name: 'Prata', base: 0xa9b8c4, shade: 0x8494a2, muzzle: 0xe8eff3, inner: 0xd7a9a4 },
     { name: 'Ruivo', base: 0xc86a3e, shade: 0x9f4c28, muzzle: 0xf0d6bd, inner: 0xdd9d8f },
+    { name: 'Branco', base: 0xeeeae1, shade: 0xcfc8bb, muzzle: 0xfffaf2, inner: 0xe9c2ba },
+    { name: 'Preto', base: 0x353c46, shade: 0x232932, muzzle: 0x8f9aa4, inner: 0xb98f8a },
   ];
 
-  const ACCESSORY_COLORS = [PALETTE.teal, PALETTE.gold, PALETTE.orchid, PALETTE.magma];
+  const ACCESSORY_COLORS = [
+    PALETTE.teal,
+    PALETTE.gold,
+    PALETTE.orchid,
+    PALETTE.magma,
+    PALETTE.ice,
+    PALETTE.moss,
+  ];
+
+  const EARS = [
+    { id: 'floppy', label: 'Caídas' },
+    { id: 'pointy', label: 'Em pé' },
+    { id: 'folded', label: 'Dobradas' },
+  ];
+
+  const ACCESSORIES = [
+    { id: 'none', label: 'Nenhum' },
+    { id: 'collar', label: 'Coleira' },
+    { id: 'scarf', label: 'Cachecol' },
+    { id: 'goggles', label: 'Óculos' },
+    { id: 'bandana', label: 'Bandana' },
+    { id: 'flower', label: 'Flor' },
+  ];
 
   const OUTLINE = 0x1b2530;
 
@@ -41,6 +65,25 @@
       g.fillStyle(fur.inner, 0.9);
       g.fillEllipse(-86, 2, 26, 84);
       g.fillEllipse(86, 2, 26, 84);
+    } else if (look.ear === 'folded') {
+      g.fillStyle(fur.shade, 1);
+      g.fillPoints(
+        [new Vector2(-94, -62), new Vector2(-44, -98), new Vector2(-20, -60), new Vector2(-56, 8), new Vector2(-88, 2)],
+        true,
+      );
+      g.fillPoints(
+        [new Vector2(94, -62), new Vector2(44, -98), new Vector2(20, -60), new Vector2(56, 8), new Vector2(88, 2)],
+        true,
+      );
+      g.fillStyle(fur.inner, 0.85);
+      g.fillPoints(
+        [new Vector2(-82, -56), new Vector2(-52, -80), new Vector2(-38, -56), new Vector2(-62, -4)],
+        true,
+      );
+      g.fillPoints(
+        [new Vector2(82, -56), new Vector2(52, -80), new Vector2(38, -56), new Vector2(62, -4)],
+        true,
+      );
     } else {
       g.fillStyle(fur.shade, 1);
       g.fillTriangle(-92, -70, -34, -132, -16, -62);
@@ -155,6 +198,27 @@
       g.fillEllipse(28, -103, 9, 6);
       g.fillStyle(color, 1);
       g.fillRoundedRect(-12, -101, 24, 8, 4);
+    } else if (look.accessory === 'bandana') {
+      g.fillStyle(darken(color, 0.25), 1);
+      g.fillRoundedRect(-50, 34, 100, 20, 10);
+      g.fillStyle(color, 1);
+      g.fillRoundedRect(-50, 32, 100, 16, 8);
+      g.fillStyle(0xffffff, 0.18);
+      g.fillRoundedRect(-50, 36, 100, 4, 2);
+      g.fillStyle(darken(color, 0.12), 1);
+      g.fillTriangle(34, 44, 74, 86, 30, 74);
+      g.fillTriangle(26, 44, 48, 92, 12, 76);
+    } else if (look.accessory === 'flower') {
+      const petals = 5;
+      for (let i = 0; i < petals; i += 1) {
+        const angle = (i / petals) * Math.PI * 2 - Math.PI / 2;
+        g.fillStyle(color, 1);
+        g.fillEllipse(54 + Math.cos(angle) * 14, -104 + Math.sin(angle) * 14, 20, 20);
+      }
+      g.fillStyle(PALETTE.goldSoft, 1);
+      g.fillCircle(54, -104, 7);
+      g.fillStyle(PALETTE.gold, 0.8);
+      g.fillCircle(54, -104, 4);
     }
   }
 
@@ -181,6 +245,29 @@
     base.strokeEllipse(0, 198, 150, 28);
     base.fillStyle(cyan, 0.1);
     base.fillEllipse(0, 198, 120, 18);
+
+    // placa holográfica com rodinhas
+    base.fillStyle(0x0b2233, 1);
+    base.fillRoundedRect(-92, 184, 184, 24, 12);
+    base.lineStyle(2, cyan, 0.45);
+    base.strokeRoundedRect(-92, 184, 184, 24, 12);
+    base.fillStyle(cyan, 0.12);
+    base.fillRoundedRect(-84, 188, 168, 8, 4);
+
+    [-62, 62].forEach((wx) => {
+      base.fillStyle(0x040d14, 1);
+      base.fillCircle(wx, 214, 15);
+      base.lineStyle(2, cyan, 0.3);
+      base.strokeCircle(wx, 214, 15);
+      base.fillStyle(cyan, 0.55);
+      base.fillCircle(wx, 214, 4);
+    });
+
+    // lente do projetor
+    base.fillStyle(0x06121a, 1);
+    base.fillEllipse(0, 196, 46, 12);
+    base.fillStyle(cyan, 0.85);
+    base.fillEllipse(0, 196, 24, 7);
 
     base.fillStyle(cyan, 0.05);
     base.fillPoints(
@@ -284,6 +371,159 @@
       repeat: -1,
       repeatDelay: 2600,
       ease: 'Stepped',
+    });
+
+    root.setScale(scale === undefined ? 1 : scale);
+    return root;
+  }
+
+  // ------------------------------------------------------------ Administrador
+
+  /**
+   * Administrador do jogo: cachorro de uniforme, boné e headset, flutuando
+   * sobre uma plataforma dourada. É ele quem recebe o jogador e explica o mundo.
+   */
+  function buildAdministrador(scene, x, y, scale) {
+    const root = scene.add.container(x, y);
+    const g = scene.add.graphics();
+
+    const sand = 0xe3c08a;
+    const sandDark = 0xc79a63;
+    const uniform = 0x1d3f4c;
+
+    g.fillStyle(PALETTE.gold, 0.07);
+    g.fillEllipse(0, 150, 230, 58);
+    g.fillStyle(PALETTE.gold, 0.12);
+    g.fillEllipse(0, 148, 152, 32);
+    g.lineStyle(2, PALETTE.gold, 0.35);
+    g.strokeEllipse(0, 148, 230, 58);
+    g.lineStyle(2.5, PALETTE.goldSoft, 0.45);
+    g.strokeEllipse(0, 148, 176, 36);
+
+    // braços atrás do tronco
+    g.fillStyle(uniform, 1);
+    g.fillRoundedRect(-84, 44, 28, 76, 14);
+    g.fillRoundedRect(56, 44, 28, 76, 14);
+
+    // tronco
+    g.fillStyle(uniform, 1);
+    g.fillRoundedRect(-58, 18, 116, 114, 34);
+    g.lineStyle(3, 0x0b2233, 0.45);
+    g.strokeRoundedRect(-58, 18, 116, 114, 34);
+
+    // painel do peito
+    g.fillStyle(0x0b2233, 1);
+    g.fillRoundedRect(-34, 46, 68, 44, 12);
+    g.fillStyle(PALETTE.teal, 0.9);
+    g.fillCircle(-16, 68, 6);
+    g.fillStyle(PALETTE.gold, 0.9);
+    g.fillCircle(4, 68, 6);
+    g.fillStyle(PALETTE.magma, 0.9);
+    g.fillCircle(24, 68, 6);
+
+    // crachá
+    g.fillStyle(PALETTE.gold, 1);
+    g.fillCircle(-42, 38, 11);
+    g.fillStyle(0x0b2233, 1);
+    g.fillCircle(-42, 38, 5);
+
+    // patas
+    g.fillStyle(sand, 1);
+    g.fillCircle(-70, 120, 15);
+    g.fillCircle(70, 120, 15);
+    g.fillStyle(sandDark, 0.5);
+    g.fillEllipse(-70, 126, 22, 8);
+    g.fillEllipse(70, 126, 22, 8);
+
+    // prancheta
+    g.fillStyle(0x6b4a2e, 1);
+    g.fillRoundedRect(62, 92, 48, 64, 6);
+    g.fillStyle(0xf2ead7, 1);
+    g.fillRoundedRect(66, 100, 40, 50, 4);
+    g.fillStyle(0x9fb0bb, 1);
+    g.fillRoundedRect(78, 90, 16, 9, 3);
+    g.fillStyle(0x8a9aa5, 0.7);
+    for (let i = 0; i < 4; i += 1) g.fillRoundedRect(71, 108 + i * 10, 30, 4, 2);
+    g.fillStyle(PALETTE.teal, 0.85);
+    g.fillCircle(96, 144, 5);
+
+    // cabeça
+    g.fillStyle(sand, 1);
+    g.fillCircle(0, -46, 64);
+    g.lineStyle(3, 0x1b2530, 0.2);
+    g.strokeCircle(0, -46, 64);
+
+    // orelhas
+    g.fillStyle(sandDark, 1);
+    g.fillEllipse(-66, -22, 34, 76);
+    g.fillEllipse(66, -22, 34, 76);
+    g.fillStyle(0xe8b3a8, 0.8);
+    g.fillEllipse(-66, -16, 18, 50);
+    g.fillEllipse(66, -16, 18, 50);
+
+    // focinho
+    g.fillStyle(0xfaf0dd, 1);
+    g.fillEllipse(0, -12, 80, 56);
+    g.fillStyle(0x2a1d1c, 1);
+    g.fillEllipse(0, -20, 28, 20);
+    g.fillStyle(0xffffff, 0.45);
+    g.fillEllipse(-5, -25, 8, 5);
+
+    // olhos
+    g.fillStyle(0x1d2730, 1);
+    g.fillEllipse(-24, -58, 16, 20);
+    g.fillEllipse(24, -58, 16, 20);
+    g.fillStyle(0xffffff, 0.9);
+    g.fillCircle(-27, -63, 4);
+    g.fillCircle(21, -63, 4);
+
+    // óculos
+    g.lineStyle(3, PALETTE.goldSoft, 0.95);
+    g.strokeCircle(-24, -58, 20);
+    g.strokeCircle(24, -58, 20);
+    g.lineBetween(-4, -58, 4, -58);
+
+    // sorriso
+    g.lineStyle(3, 0x4a3330, 0.55);
+    g.beginPath();
+    g.arc(0, -4, 15, 0.15 * Math.PI, 0.85 * Math.PI);
+    g.strokePath();
+
+    // headset
+    g.lineStyle(4, 0x2b3b44, 1);
+    g.beginPath();
+    g.arc(0, -46, 72, Math.PI * 1.15, Math.PI * 1.85);
+    g.strokePath();
+    g.fillStyle(0x2b3b44, 1);
+    g.fillCircle(-68, -52, 11);
+    g.fillStyle(PALETTE.teal, 0.9);
+    g.fillCircle(-68, -52, 5);
+    g.lineStyle(3, 0x2b3b44, 1);
+    g.beginPath();
+    g.arc(-34, -14, 18, 0.2 * Math.PI, 0.9 * Math.PI);
+    g.strokePath();
+    g.fillStyle(PALETTE.teal, 0.9);
+    g.fillCircle(-22, -6, 5);
+
+    // boné
+    g.fillStyle(0x16323d, 1);
+    g.fillEllipse(24, -94, 92, 20);
+    g.fillStyle(uniform, 1);
+    g.fillEllipse(0, -104, 108, 40);
+    g.fillStyle(0x24505f, 1);
+    g.fillRoundedRect(-54, -122, 108, 26, 11);
+    g.fillStyle(PALETTE.gold, 0.95);
+    g.fillRoundedRect(-10, -120, 20, 8, 3);
+
+    root.add(g);
+
+    scene.tweens.add({
+      targets: g,
+      y: -7,
+      duration: 2400,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
     });
 
     root.setScale(scale === undefined ? 1 : scale);
@@ -582,7 +822,7 @@
         break;
       }
 
-      case 'ponte-agachurisso': {
+      case 'ponte-agachurical': {
         plate(g, 0x122b33, PALETTE.gold);
         g.fillStyle(0x16465a, 0.9);
         g.fillRoundedRect(-38, 16, 76, 22, 8);
@@ -606,7 +846,7 @@
         break;
       }
 
-      case 'construcoes-antigas': {
+      case 'casas-antigas': {
         plate(g, 0x2b2820, PALETTE.sand);
         g.fillStyle(0xbfa176, 1);
         g.fillRoundedRect(-38, 22, 76, 8, 3);
@@ -624,6 +864,54 @@
         g.lineBetween(-34, -18, 34, -18);
         g.fillStyle(0x8a6f4c, 0.5);
         g.fillCircle(0, -26, 4);
+        break;
+      }
+
+      case 'templo': {
+        plate(g, 0x2a2418, PALETTE.goldSoft);
+        g.fillStyle(0xbfa176, 1);
+        g.fillRoundedRect(-38, 24, 76, 7, 3);
+        g.fillRoundedRect(-32, 17, 64, 7, 3);
+        [-22, -8, 6, 20].forEach((cx) => {
+          g.fillStyle(0xd9bd93, 1);
+          g.fillRect(cx - 3.5, -12, 7, 26);
+          g.fillStyle(0xe8d3ae, 1);
+          g.fillRect(cx - 5.5, -15, 11, 4);
+        });
+        g.fillStyle(0xe0c69c, 1);
+        g.fillTriangle(-32, -16, 32, -16, 0, -42);
+        g.lineStyle(2, 0x8a6f4c, 0.7);
+        g.lineBetween(-32, -16, 32, -16);
+        g.fillStyle(0x3a2f22, 1);
+        g.fillRoundedRect(-8, 0, 16, 16, 3);
+        g.fillStyle(PALETTE.gold, 0.3);
+        g.fillCircle(0, -30, 7);
+        g.fillStyle(PALETTE.goldSoft, 0.85);
+        g.fillCircle(0, -30, 3);
+        break;
+      }
+
+      case 'terra-dos-sonhos': {
+        plate(g, 0x1a1730, PALETTE.orchidSoft);
+        g.fillStyle(0x2b2a55, 1);
+        g.fillEllipse(0, 34, 80, 26);
+        g.fillStyle(PALETTE.orchidSoft, 0.9);
+        g.fillCircle(12, -16, 16);
+        g.fillStyle(0x1a1730, 1);
+        g.fillCircle(20, -22, 14);
+        g.fillStyle(0xc9b6ff, 0.45);
+        g.fillEllipse(-16, 8, 44, 16);
+        g.fillEllipse(6, 18, 36, 13);
+        for (const star of [
+          [-28, -28, 1.6],
+          [-18, -12, 1.2],
+          [30, 2, 1.4],
+          [-34, 6, 1],
+          [24, -34, 1.2],
+        ]) {
+          g.fillStyle(0xffffff, 0.8);
+          g.fillCircle(star[0], star[1], star[2]);
+        }
         break;
       }
 
@@ -670,7 +958,7 @@
         break;
       }
 
-      case 'lago-sagrado': {
+      case 'lago': {
         plate(g, 0x0c2436, PALETTE.ice);
         g.fillStyle(0x123f52, 1);
         g.fillCircle(0, 6, 36);
@@ -690,7 +978,7 @@
         break;
       }
 
-      case 'montanhas-congeladas': {
+      case 'picos-congelados': {
         plate(g, 0x0e2438, PALETTE.ice);
         g.fillStyle(0x2b4f6b, 1);
         g.fillTriangle(-38, 26, -8, -26, 20, 26);
@@ -735,7 +1023,7 @@
         break;
       }
 
-      case 'regiao-vulcanica': {
+      case 'vulcao': {
         plate(g, 0x2a1410, PALETTE.magma);
         g.fillStyle(0x3a2320, 1);
         g.fillTriangle(-40, 28, 0, -30, 40, 28);
@@ -776,8 +1064,11 @@
   P2M.art = {
     FUR_OPTIONS,
     ACCESSORY_COLORS,
+    EARS,
+    ACCESSORIES,
     buildAvatar,
     buildKennedyto,
+    buildAdministrador,
     buildAppleOwlTree,
     buildCarniceiro,
     buildAppleProjectile,

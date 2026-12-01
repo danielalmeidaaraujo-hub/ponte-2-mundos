@@ -1,4 +1,4 @@
-/* Identidade visual central: cores, fontes e o título provisório. */
+/* Identidade visual central: cores, fontes e o título oficial. */
 (function (global) {
   'use strict';
 
@@ -8,9 +8,12 @@
   const GAME_WIDTH = 1600;
   const GAME_HEIGHT = 900;
 
-  /** TÍTULO PROVISÓRIO: aguardando a definição do nome oficial do jogo. */
-  const GAME_TITLE = 'FLORAUNA';
-  const GAME_TAGLINE = 'Protótipo jogável · Etapa 1';
+  /** Nome oficial do jogo. */
+  const GAME_TITLE = 'THE HIDDEN EMBER';
+  const GAME_SUBTITLE = 'A Brasa Oculta';
+  const GAME_FULL_TITLE = 'The Hidden Ember: A Brasa Oculta';
+  const GAME_TAGLINE = 'A Brasa Oculta · uma aventura no reino';
+  const COPYRIGHT = 'Todos os direitos reservados Daniel Araújo · 2026';
 
   const FONT_TITLE = '"Baloo 2", "Trebuchet MS", system-ui, sans-serif';
   const FONT_BODY = '"Nunito", "Segoe UI", system-ui, sans-serif';
@@ -90,7 +93,10 @@
     GAME_WIDTH,
     GAME_HEIGHT,
     GAME_TITLE,
+    GAME_SUBTITLE,
+    GAME_FULL_TITLE,
     GAME_TAGLINE,
+    COPYRIGHT,
     FONT_TITLE,
     FONT_BODY,
     PALETTE,

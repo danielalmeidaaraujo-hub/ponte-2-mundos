@@ -7,7 +7,7 @@
   const T = P2M.theme;
   const PALETTE = T.PALETTE;
   const { GameButton, Swatch, drawPanel, showToast, openNameModal } = P2M.ui;
-  const { ACCESSORY_COLORS, FUR_OPTIONS, buildAvatar } = P2M.art;
+  const { ACCESSORIES, ACCESSORY_COLORS, EARS, FUR_OPTIONS, buildAvatar } = P2M.art;
   const { defaultLook, getSave, saveProfile } = P2M.state;
 
   const PREVIEW_X = 470;
@@ -19,6 +19,7 @@
     }
 
     create() {
+      P2M.audio.startMusic('menu');
       const save = getSave();
       this.look = save.profile ? Object.assign({}, save.profile.look) : defaultLook();
       this.nickname = save.profile ? save.profile.nickname : '';
@@ -83,9 +84,9 @@
         },
       });
 
-      this.add.text(T.GAME_WIDTH / 2, 48, 'Crie seu personagem', T.titleStyle(34, PALETTE.ivory)).setOrigin(0.5);
+      this.add.text(T.GAME_WIDTH / 2, 48, hasProfile ? 'Seu explorador' : 'Crie seu personagem', T.titleStyle(34, PALETTE.ivory)).setOrigin(0.5);
       this.add
-        .text(T.GAME_WIDTH / 2, 84, 'Escolha um apelido e a aparência do seu explorador', T.textStyle(15, PALETTE.mist))
+        .text(T.GAME_WIDTH / 2, 84, 'Escolha o apelido e a aparência do seu explorador', T.textStyle(15, PALETTE.mist))
         .setOrigin(0.5);
     }
 
@@ -127,80 +128,71 @@
       const panel = this.add.graphics();
       drawPanel(panel, 840, 140, 700, 700, { radius: 28, glowAlpha: 0.1 });
 
-      this.add.text(880, 172, 'Aparência', T.titleStyle(28, PALETTE.ivory));
+      this.add.text(880, 168, 'Aparência', T.titleStyle(28, PALETTE.ivory));
 
       const label = (text, y) => {
-        this.add.text(880, y, text, { ...T.textStyle(16, PALETTE.goldSoft), fontStyle: 'bold' }).setOrigin(0, 0.5);
+        this.add.text(880, y, text, { ...T.textStyle(15, PALETTE.goldSoft), fontStyle: 'bold' }).setOrigin(0, 0.5);
       };
 
-      label('APELIDO', 236);
-      this.nameButton = new GameButton(this, 1190, 282, {
+      label('APELIDO', 230);
+      this.nameButton = new GameButton(this, 1190, 276, {
         width: 620,
-        height: 56,
+        height: 54,
         label: this.nickname || 'Escolher apelido',
         variant: 'ghost',
         fontSize: 21,
         onClick: () => this.openNickname(),
       });
 
-      label('PELAGEM', 342);
+      label('PELAGEM', 328);
       FUR_OPTIONS.forEach((fur, index) => {
-        const swatch = new Swatch(this, 990 + index * 76, 392, fur.base, 46, () => this.selectFur(index));
+        const swatch = new Swatch(this, 966 + index * 72, 376, fur.base, 42, () => this.selectFur(index));
         swatch.setSelected(index === this.look.fur);
         this.furSwatches.push(swatch);
       });
 
-      label('ORELHAS', 454);
-      this.earButtons.push(
-        new GameButton(this, 1030, 506, {
-          width: 220,
-          height: 52,
-          label: 'Caídas',
-          fontSize: 19,
-          onClick: () => this.selectEar('floppy'),
-        }),
-        new GameButton(this, 1270, 506, {
-          width: 220,
-          height: 52,
-          label: 'Em pé',
-          fontSize: 19,
-          onClick: () => this.selectEar('pointy'),
-        }),
-      );
+      label('ORELHAS', 428);
+      EARS.forEach((ear, index) => {
+        this.earButtons.push(
+          new GameButton(this, 968 + index * 212, 474, {
+            width: 196,
+            height: 50,
+            label: ear.label,
+            fontSize: 17,
+            onClick: () => this.selectEar(ear.id),
+          }),
+        );
+      });
       this.syncEarButtons();
 
-      label('ACESSÓRIO', 570);
-      const accessories = [
-        { id: 'none', label: 'Nenhum' },
-        { id: 'collar', label: 'Coleira' },
-        { id: 'scarf', label: 'Cachecol' },
-        { id: 'goggles', label: 'Óculos' },
-      ];
-      accessories.forEach((item, index) => {
+      label('ACESSÓRIO', 528);
+      ACCESSORIES.forEach((item, index) => {
+        const coluna = index % 3;
+        const linha = Math.floor(index / 3);
         this.accessoryButtons.push(
-          new GameButton(this, 954 + index * 160, 622, {
-            width: 148,
-            height: 52,
+          new GameButton(this, 968 + coluna * 212, 574 + linha * 52, {
+            width: 196,
+            height: 44,
             label: item.label,
-            fontSize: 17,
+            fontSize: 16,
             onClick: () => this.selectAccessory(item.id),
           }),
         );
       });
       this.syncAccessoryButtons();
 
-      label('COR DO ACESSÓRIO', 686);
+      label('COR DO ACESSÓRIO', 680);
       ACCESSORY_COLORS.forEach((color, index) => {
-        const swatch = new Swatch(this, 990 + index * 76, 736, color, 40, () => this.selectAccessoryColor(color, index));
+        const swatch = new Swatch(this, 966 + index * 72, 724, color, 38, () => this.selectAccessoryColor(color, index));
         swatch.setSelected(color === this.look.accessoryColor);
         this.colorSwatches.push(swatch);
       });
 
-      new GameButton(this, 1190, 800, {
+      new GameButton(this, 1190, 792, {
         width: 420,
-        height: 62,
-        label: 'Entrar no reino',
-        fontSize: 24,
+        height: 56,
+        label: 'Salvar e continuar',
+        fontSize: 23,
         onClick: () => this.confirm(),
       });
     }
@@ -226,7 +218,11 @@
     }
 
     syncEarButtons() {
-      const active = this.look.ear === 'floppy' ? 0 : 1;
+      let active = EARS.findIndex((ear) => ear.id === this.look.ear);
+      if (active < 0) {
+        this.look.ear = EARS[0].id;
+        active = 0;
+      }
       this.earButtons.forEach((button, index) => button.setVariant(index === active ? 'primary' : 'ghost'));
     }
 
@@ -237,8 +233,11 @@
     }
 
     syncAccessoryButtons() {
-      const order = ['none', 'collar', 'scarf', 'goggles'];
-      const active = order.indexOf(this.look.accessory);
+      let active = ACCESSORIES.findIndex((item) => item.id === this.look.accessory);
+      if (active < 0) {
+        this.look.accessory = ACCESSORIES[0].id;
+        active = 0;
+      }
       this.accessoryButtons.forEach((button, index) => button.setVariant(index === active ? 'primary' : 'ghost'));
     }
 

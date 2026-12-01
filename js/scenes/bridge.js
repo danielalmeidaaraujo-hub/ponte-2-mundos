@@ -1,4 +1,4 @@
-/* Ponte Agaxurisal: cenário com as seis fases principais. */
+/* Ponte Agachuriçal: cenário com as seis fases principais. */
 (function (global) {
   'use strict';
 
@@ -17,6 +17,7 @@
     }
 
     create() {
+      P2M.audio.startMusic('map');
       this.cameras.main.fadeIn(320, 6, 16, 26);
 
       this.deck = new E.Spline([
@@ -288,7 +289,7 @@
       }).setDepth(50);
 
       this.add
-        .text(T.GAME_WIDTH / 2, 44, 'Ponte Agaxurisal', T.titleStyle(36, PALETTE.ivory))
+        .text(T.GAME_WIDTH / 2, 44, 'Ponte Agachuriçal', T.titleStyle(36, PALETTE.ivory))
         .setOrigin(0.5)
         .setDepth(50);
       this.add

@@ -10,6 +10,7 @@
   const T = P2M.theme;
   const PALETTE = T.PALETTE;
   const { GameButton, drawPanel, openModal, showToast } = P2M.ui;
+  const { getFlag, setFlag, unlockRegion } = P2M.state;
   const {
     buildAppleOwlTree,
     buildAppleProjectile,
@@ -33,12 +34,26 @@
   const MAX_ONDA = 3;
   const VIDAS_INICIAIS = 3;
 
+  const PLANT_SCALE = 0.56;
+  const ENEMY_SCALE = 0.55;
+
+  /** Gerador determinístico para a decoração do campo não mudar a cada frame. */
+  function seededRandom(seed) {
+    let state = 0;
+    for (let i = 0; i < seed.length; i += 1) state = (state * 31 + seed.charCodeAt(i)) >>> 0;
+    return () => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
   class BattleScene extends E.Scene {
     constructor() {
       super(T.SCENES.battle);
     }
 
     create() {
+      P2M.audio.startMusic('battle');
       this.enemies = [];
       this.plants = [];
       this.sols = 0;
@@ -54,6 +69,7 @@
       this.pendingRefund = false;
       this.ghost = null;
       this.capsuleButtons = [];
+      this.upgradesUnlocked = false;
 
       this.cameras.main.fadeIn(320, 6, 16, 26);
 
@@ -88,14 +104,56 @@
     buildBackground() {
       const g = this.add.graphics();
       const W = T.GAME_WIDTH;
+      const H = T.GAME_HEIGHT;
 
       g.fillGradientStyle(0x0b2233, 0x0b2233, 0x050d15, 0x050d15, 1);
-      g.fillRect(0, 0, W, T.GAME_HEIGHT);
+      g.fillRect(0, 0, W, H);
 
-      g.fillStyle(PALETTE.teal, 0.05);
-      g.fillEllipse(300, 300, 640, 340);
-      g.fillStyle(PALETTE.magma, 0.05);
-      g.fillEllipse(1330, 700, 700, 360);
+      // Colinas distantes atrás do campo.
+      g.fillStyle(0x0c2530, 0.95);
+      g.fillEllipse(360, 250, 760, 240);
+      g.fillEllipse(980, 232, 860, 220);
+      g.fillEllipse(1420, 262, 700, 250);
+      g.fillStyle(0x103039, 0.85);
+      g.fillEllipse(240, 286, 560, 190);
+      g.fillEllipse(1180, 276, 720, 200);
+
+      // Brilho de lava no lado dos Carniceiros.
+      g.fillStyle(PALETTE.magma, 0.12);
+      g.fillEllipse(1510, 560, 320, 620);
+      g.fillStyle(PALETTE.magmaSoft, 0.08);
+      g.fillEllipse(1540, 520, 200, 460);
+
+      // Árvores ilustradas nas bordas.
+      const tree = (x, y, s, dark, light) => {
+        g.fillStyle(0x000000, 0.18);
+        g.fillEllipse(x, y + 4 * s, 120 * s, 26 * s);
+        g.fillStyle(0x3f2c1e, 1);
+        g.fillRoundedRect(x - 9 * s, y - 92 * s, 18 * s, 96 * s, 8 * s);
+        g.fillStyle(dark, 1);
+        g.fillEllipse(x - 34 * s, y - 118 * s, 86 * s, 72 * s);
+        g.fillEllipse(x + 34 * s, y - 124 * s, 80 * s, 68 * s);
+        g.fillEllipse(x, y - 158 * s, 100 * s, 82 * s);
+        g.fillStyle(light, 1);
+        g.fillEllipse(x - 12 * s, y - 156 * s, 70 * s, 54 * s);
+        g.fillStyle(0x5cbb8d, 0.55);
+        g.fillEllipse(x - 26 * s, y - 170 * s, 30 * s, 20 * s);
+      };
+      tree(64, 790, 1.15, 0x22513f, 0x2f7355);
+      tree(1500, 812, 1.05, 0x1f4a3a, 0x2c6b50);
+      tree(1560, 700, 0.8, 0x22513f, 0x2f7355);
+
+      // Nuvens baixas.
+      for (const cloud of [
+        [420, 150, 1],
+        [1010, 118, 0.72],
+        [780, 206, 0.5],
+      ]) {
+        g.fillStyle(0xbfe9ef, 0.05 * cloud[2] + 0.025);
+        g.fillEllipse(cloud[0], cloud[1], 300 * cloud[2], 64 * cloud[2]);
+        g.fillEllipse(cloud[0] - 90 * cloud[2], cloud[1] + 10 * cloud[2], 180 * cloud[2], 46 * cloud[2]);
+        g.fillEllipse(cloud[0] + 110 * cloud[2], cloud[1] + 6 * cloud[2], 200 * cloud[2], 50 * cloud[2]);
+      }
 
       for (let i = 0; i < 60; i += 1) {
         g.fillStyle(0xffffff, E.FloatBetween(0.05, 0.25));
@@ -105,36 +163,95 @@
 
     buildGrid() {
       const g = this.add.graphics().setDepth(1);
+      const gridW = COLS * CELL;
+      const gridH = ROWS * CELL;
 
-      drawPanel(g, GRID_X - 18, GRID_Y - 18, COLS * CELL + 36, ROWS * CELL + 36, {
-        radius: 26,
-        glowAlpha: 0.1,
-        fillAlpha: 0.9,
+      drawPanel(g, GRID_X - 22, GRID_Y - 22, gridW + 44, gridH + 44, {
+        radius: 30,
+        glowAlpha: 0.12,
+        fillAlpha: 0.95,
       });
 
+      // Terreno: base de grama com manchas orgânicas.
+      g.fillStyle(0x123028, 1);
+      g.fillRoundedRect(GRID_X - 8, GRID_Y - 8, gridW + 16, gridH + 16, 24);
+      g.fillStyle(0x1a4034, 0.9);
+      g.fillEllipse(GRID_X + gridW * 0.34, GRID_Y + gridH * 0.5, gridW * 0.7, gridH * 0.9);
+      g.fillStyle(0x214c3b, 0.55);
+      g.fillEllipse(GRID_X + gridW * 0.66, GRID_Y + gridH * 0.34, gridW * 0.6, gridH * 0.5);
+      g.fillStyle(0x2a3f2e, 0.5);
+      g.fillEllipse(GRID_X + gridW * 0.78, GRID_Y + gridH * 0.74, gridW * 0.5, gridH * 0.42);
+
+      // Caminho de terra batida dos Carniceiros, da direita para a esquerda.
+      g.fillStyle(0x3a3026, 0.35);
       for (let row = 0; row < ROWS; row += 1) {
-        for (let col = 0; col < COLS; col += 1) {
-          const x = GRID_X + col * CELL;
-          const y = GRID_Y + row * CELL;
-          const defesa = col < PLACE_COLS;
+        const y = GRID_Y + row * CELL + CELL / 2;
+        g.fillEllipse(GRID_X + gridW * 0.72, y, gridW * 0.5, CELL * 0.5);
+      }
 
-          g.fillStyle(defesa ? 0x123a3d : 0x121f2b, 0.85);
-          g.fillRoundedRect(x + 3, y + 3, CELL - 6, CELL - 6, 12);
-
-          g.lineStyle(1, defesa ? PALETTE.teal : PALETTE.line, defesa ? 0.35 : 0.22);
-          g.strokeRoundedRect(x + 3, y + 3, CELL - 6, CELL - 6, 12);
-
-          if (defesa) {
-            g.fillStyle(PALETTE.teal, 0.04);
-            g.fillRoundedRect(x + 8, y + 8, CELL - 16, CELL - 16, 10);
-          }
+      // Grade sutil: linhas finas e pontos, sem dominar o cenário.
+      for (let col = 1; col < COLS; col += 1) {
+        const x = GRID_X + col * CELL;
+        g.lineStyle(1, 0x8fd6c4, 0.09);
+        g.lineBetween(x, GRID_Y + 8, x, GRID_Y + gridH - 8);
+      }
+      for (let row = 1; row < ROWS; row += 1) {
+        const y = GRID_Y + row * CELL;
+        g.lineStyle(1, 0x8fd6c4, 0.09);
+        g.lineBetween(GRID_X + 8, y, GRID_X + gridW - 8, y);
+      }
+      for (let row = 0; row <= ROWS; row += 1) {
+        for (let col = 0; col <= COLS; col += 1) {
+          g.fillStyle(0xbfe9d8, 0.16);
+          g.fillCircle(GRID_X + col * CELL, GRID_Y + row * CELL, 1.6);
         }
       }
 
-      g.fillStyle(PALETTE.teal, 0.05);
-      g.fillRoundedRect(GRID_X + 4, GRID_Y + 4, PLACE_COLS * CELL - 8, ROWS * CELL - 8, 14);
-      g.lineStyle(2, PALETTE.teal, 0.35);
-      g.strokeRoundedRect(GRID_X + 4, GRID_Y + 4, PLACE_COLS * CELL - 8, ROWS * CELL - 8, 14);
+      // Área de plantio: brilho suave em vez de caixa pesada.
+      g.fillStyle(PALETTE.teal, 0.08);
+      g.fillRoundedRect(GRID_X, GRID_Y, PLACE_COLS * CELL, gridH, 18);
+      g.lineStyle(2, PALETTE.teal, 0.34);
+      g.strokeRoundedRect(GRID_X, GRID_Y, PLACE_COLS * CELL, gridH, 18);
+
+      // Faixa de perigo: por onde os Carniceiros entram.
+      g.fillStyle(PALETTE.magma, 0.05);
+      g.fillRoundedRect(GRID_X + gridW - CELL * 2, GRID_Y, CELL * 2, gridH, 18);
+      g.lineStyle(2, PALETTE.magma, 0.18);
+      g.strokeRoundedRect(GRID_X + gridW - CELL * 2, GRID_Y, CELL * 2, gridH, 18);
+
+      // Setas discretas indicando o sentido da invasão.
+      for (let row = 0; row < ROWS; row += 1) {
+        const y = GRID_Y + row * CELL + CELL / 2;
+        const x = GRID_X + gridW - 18;
+        g.fillStyle(PALETTE.magmaSoft, 0.22);
+        g.fillTriangle(x, y - 7, x - 12, y, x, y + 7);
+      }
+
+      // Vegetação e pedras decorativas (determinísticas).
+      const rnd = seededRandom('campo-de-batalha');
+      for (let i = 0; i < 54; i += 1) {
+        const x = GRID_X + 14 + rnd() * (gridW - 28);
+        const y = GRID_Y + 14 + rnd() * (gridH - 28);
+        const kind = rnd();
+        if (kind < 0.5) {
+          const s = 3 + rnd() * 4;
+          g.fillStyle(rnd() > 0.5 ? 0x3f7a5a : 0x2f6a4a, 0.5 + rnd() * 0.3);
+          g.fillTriangle(x - s, y + s, x + s, y + s, x, y - s * 1.6);
+          g.fillTriangle(x - s * 0.6, y + s, x + s * 0.6, y + s, x + s * 0.2, y - s);
+        } else if (kind < 0.78) {
+          g.fillStyle(0x2a3a38, 0.55);
+          g.fillEllipse(x, y, 7 + rnd() * 8, 4 + rnd() * 4);
+          g.fillStyle(0x465a56, 0.4);
+          g.fillEllipse(x - 1, y - 1, 4 + rnd() * 4, 2 + rnd() * 2);
+        } else {
+          g.fillStyle(rnd() > 0.5 ? PALETTE.goldSoft : 0x9fe0c4, 0.55);
+          g.fillCircle(x, y, 1.6 + rnd() * 1.6);
+        }
+      }
+
+      // Bordas iluminadas do campo.
+      g.lineStyle(2, 0x4a8a74, 0.35);
+      g.strokeRoundedRect(GRID_X - 8, GRID_Y - 8, gridW + 16, gridH + 16, 24);
 
       this.add
         .text(
@@ -403,22 +520,44 @@
     }
 
     forgeStrongSol() {
+      if (!getFlag('tutorialDone')) {
+        P2M.audio.play('error');
+        showToast(
+          this,
+          'Kennedyto: conclua o tutorial no mapa para liberar a evolução das Floraunas.',
+          PALETTE.teal,
+        );
+        return;
+      }
+      if (!this.upgradesUnlocked) {
+        P2M.audio.play('error');
+        showToast(
+          this,
+          'Kennedyto: primeiro contenha a primeira onda. Depois eu ensino a aprimorar as Floraunas.',
+          PALETTE.teal,
+        );
+        return;
+      }
       if (this.electricity < CUSTO_SOL_FORTE) {
+        P2M.audio.play('error');
         showToast(this, 'Precisa de ' + CUSTO_SOL_FORTE + ' de eletricidade.', PALETTE.gold);
         return;
       }
       this.electricity -= CUSTO_SOL_FORTE;
       this.strongSols += 1;
       this.refreshHud();
+      P2M.audio.play('confirm');
       showToast(this, 'Sol Forte pronto: clique numa Florauna para aprimorar.', PALETTE.orchid);
     }
 
     openCapsule() {
       if (this.capsules <= 0) {
+        P2M.audio.play('error');
         showToast(this, 'Não há mais cápsulas nesta batalha.', PALETTE.gold);
         return;
       }
       if (this.electricity < CUSTO_CAPSULA) {
+        P2M.audio.play('error');
         showToast(this, 'A cápsula precisa de 1 eletricidade. Converta Sóis primeiro.', PALETTE.gold);
         return;
       }
@@ -426,6 +565,7 @@
       this.electricity -= CUSTO_CAPSULA;
       this.capsules -= 1;
       this.refreshHud();
+      P2M.audio.play('pop');
       this.startPlacement();
     }
 
@@ -436,9 +576,10 @@
       this.placing = true;
       this.pendingRefund = true;
 
-      this.ghost = buildAppleOwlTree(this, GRID_X + CELL / 2, this.rowY(2), 0.52)
+      this.ghost = buildAppleOwlTree(this, GRID_X + CELL / 2, this.rowY(2), PLANT_SCALE)
         .setDepth(30)
         .setAlpha(0.55);
+      this.placeHighlight = this.add.graphics().setDepth(29);
 
       showToast(this, 'Escolha uma célula verde para plantar a Florauna.', PALETTE.teal);
     }
@@ -447,8 +588,20 @@
       if (!this.ghost) return;
       const cell = this.cellAt(x, y);
       if (!cell) return;
+      const ok = this.canPlace(cell.col, cell.row);
       this.ghost.setPosition(this.colX(cell.col), this.rowY(cell.row));
-      this.ghost.setAlpha(this.canPlace(cell.col, cell.row) ? 0.6 : 0.25);
+      this.ghost.setAlpha(ok ? 0.6 : 0.25);
+
+      if (this.placeHighlight) {
+        const g = this.placeHighlight;
+        g.clear();
+        const px = GRID_X + cell.col * CELL + 4;
+        const py = GRID_Y + cell.row * CELL + 4;
+        g.fillStyle(ok ? PALETTE.teal : PALETTE.magma, ok ? 0.16 : 0.14);
+        g.fillRoundedRect(px, py, CELL - 8, CELL - 8, 12);
+        g.lineStyle(2, ok ? PALETTE.tealSoft : PALETTE.magmaSoft, ok ? 0.7 : 0.6);
+        g.strokeRoundedRect(px, py, CELL - 8, CELL - 8, 12);
+      }
     }
 
     tryPlace(x, y) {
@@ -456,12 +609,14 @@
       if (!cell) return;
 
       if (!this.canPlace(cell.col, cell.row)) {
+        P2M.audio.play('error');
         showToast(this, 'Só é possível plantar nas colunas verdes, em células vazias.', PALETTE.gold);
         return;
       }
 
       this.pendingRefund = false;
       this.cancelPlacement();
+      P2M.audio.play('plant');
       this.addPlant(cell.col, cell.row);
     }
 
@@ -475,6 +630,8 @@
       this.placing = false;
       if (this.ghost) this.ghost.destroy(true);
       this.ghost = null;
+      if (this.placeHighlight) this.placeHighlight.destroy(true);
+      this.placeHighlight = null;
     }
 
     canPlace(col, row) {
@@ -485,7 +642,7 @@
     addPlant(col, row) {
       const x = this.colX(col);
       const y = this.rowY(row);
-      const obj = buildAppleOwlTree(this, x, y, 0.52).setDepth(15);
+      const obj = buildAppleOwlTree(this, x, y, PLANT_SCALE).setDepth(15);
 
       const bar = this.add.graphics().setDepth(16);
 
@@ -508,7 +665,7 @@
       obj.on('pointerup', () => this.onPlantClick(plant));
 
       obj.setScale(0.2);
-      this.tweens.add({ targets: obj, scale: 0.52, duration: 260, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: obj, scale: PLANT_SCALE, duration: 260, ease: 'Back.easeOut' });
 
       this.drawPlantBar(plant);
     }
@@ -539,7 +696,7 @@
 
       this.tweens.add({
         targets: plant.obj,
-        scale: 0.52 * 1.14,
+        scale: PLANT_SCALE * 1.14,
         duration: 160,
         yoyo: true,
         ease: 'Quad.easeOut',
@@ -578,6 +735,16 @@
 
       this.waveGuard = true;
 
+      if (!this.upgradesUnlocked) {
+        this.upgradesUnlocked = true;
+        this.refreshHud();
+        showToast(
+          this,
+          'Kennedyto: primeira onda contida! Agora você pode forjar Sóis Fortes e aprimorar as Floraunas.',
+          PALETTE.teal,
+        );
+      }
+
       if (this.waveIndex >= MAX_ONDA) {
         this.time.delayedCall(700, () => this.finish(true));
         return;
@@ -591,7 +758,7 @@
 
     spawnEnemy(row) {
       const x = GRID_X + COLS * CELL + 30;
-      const obj = buildCarniceiro(this, x, this.rowY(row), 0.5).setDepth(20);
+      const obj = buildCarniceiro(this, x, this.rowY(row), ENEMY_SCALE).setDepth(20);
       const bar = this.add.graphics().setDepth(21);
 
       const enemy = {
@@ -741,6 +908,7 @@
     killEnemy(enemy) {
       enemy.alive = false;
       enemy.bar.destroy();
+      P2M.audio.play('hit');
 
       this.tweens.add({
         targets: enemy.obj,
@@ -766,6 +934,7 @@
       if (plant.hp <= 0) {
         plant.alive = false;
         plant.bar.destroy();
+        P2M.audio.play('hit');
         this.effectsBurst(this.colX(plant.col), this.rowY(plant.row), PALETTE.moss);
         this.tweens.add({
           targets: plant.obj,
@@ -813,6 +982,14 @@
       this.over = true;
       this.cancelPlacement();
 
+      if (victory) {
+        unlockRegion('ponte-agachurical');
+        setFlag('cidadeFase1', true);
+        P2M.audio.play('victory');
+      } else {
+        P2M.audio.play('defeat');
+      }
+
       openModal(this, 660, 420, (body, close) => {
         body.add(
           this.add
@@ -831,7 +1008,7 @@
               0,
               -40,
               victory
-                ? 'As três ondas de Carniceiros de Magma foram derrotadas. A Árvore-Coruja de Maçã provou seu valor.'
+                ? 'As três ondas de Carniceiros de Magma foram derrotadas. A Árvore-Coruja de Maçã provou seu valor — e a Ponte Agachuriçal está liberada no mapa.'
                 : 'Os Carniceiros atravessaram a defesa. Ajuste o posicionamento das Floraunas e tente de novo.',
               Object.assign(T.textStyle(17, PALETTE.ivory), {
                 wordWrap: { width: 520, useAdvancedWrap: true },
@@ -881,7 +1058,7 @@
       if (this.hudLives) this.hudLives.setText('Vidas: ' + Math.max(0, this.lives));
 
       if (this.convertButton) this.convertButton.setDisabled(this.sols < SOLS_POR_ELETRICIDADE);
-      if (this.strongButton) this.strongButton.setDisabled(this.electricity < CUSTO_SOL_FORTE);
+      if (this.strongButton) this.strongButton.setDisabled(!getFlag('tutorialDone') || !this.upgradesUnlocked || this.electricity < CUSTO_SOL_FORTE);
 
       this.capsuleButtons.forEach((button, index) => {
         const disponivel = index < this.capsules;

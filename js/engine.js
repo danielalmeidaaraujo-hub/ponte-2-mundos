@@ -1,5 +1,5 @@
 /*
- * Florauna — motor 2D em Canvas puro.
+ * The Hidden Ember — motor 2D em Canvas puro.
  * Substitui o Phaser mantendo a mesma API usada pelos desenhos e telas,
  * para que todo o visual vetorial do protótipo continue funcionando.
  */
