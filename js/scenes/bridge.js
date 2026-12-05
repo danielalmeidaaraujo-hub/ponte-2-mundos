@@ -1,4 +1,4 @@
-/* Ponte Agachuriçal: cenário com as seis fases principais. */
+/* Ponte Agachurisso: cenário com as seis fases principais. */
 (function (global) {
   'use strict';
 
@@ -31,6 +31,7 @@
       ]);
 
       this.buildBackground();
+      P2M.anim.ambient(this, 'bridge');
       this.buildSides();
       this.buildBridge();
       this.buildPhases();
@@ -289,7 +290,7 @@
       }).setDepth(50);
 
       this.add
-        .text(T.GAME_WIDTH / 2, 44, 'Ponte Agachuriçal', T.titleStyle(36, PALETTE.ivory))
+        .text(T.GAME_WIDTH / 2, 44, 'Ponte Agachurisso', T.titleStyle(36, PALETTE.ivory))
         .setOrigin(0.5)
         .setDepth(50);
       this.add

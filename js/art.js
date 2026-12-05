@@ -230,6 +230,36 @@
     return container;
   }
 
+  /**
+   * Busto do personagem recortado em círculo, para caber na moldura que já
+   * existe na arte do menu e do mapa. Desenha em um canvas fora da tela e
+   * devolve a imagem pronta para ser usada como textura.
+   */
+  function createAvatarBust(look, radius) {
+    const dpr = Math.min(global.devicePixelRatio || 1, 2);
+    const size = Math.max(4, Math.round(radius * 2 * dpr));
+    const canvas = global.document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+
+    const ctx = canvas.getContext('2d');
+    const g = new E.Graphics(null);
+    drawAvatar(g, look);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, radius * dpr, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.scale(dpr, dpr);
+    ctx.translate(radius, radius + radius * 0.42);
+    const scale = radius / 118;
+    ctx.scale(scale, scale);
+    g.render(ctx);
+    ctx.restore();
+
+    return canvas;
+  }
+
   // ------------------------------------------------------------- Kennedyto
 
   function buildKennedyto(scene, x, y, scale, withParticles) {
@@ -1067,6 +1097,7 @@
     EARS,
     ACCESSORIES,
     buildAvatar,
+    createAvatarBust,
     buildKennedyto,
     buildAdministrador,
     buildAppleOwlTree,

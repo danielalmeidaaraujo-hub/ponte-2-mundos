@@ -37,7 +37,21 @@
     game.register(S.bridge, P2M.scenes.bridge);
     game.register(S.battle, P2M.scenes.battle);
 
-    game.start(S.menu);
+    const finishBoot = () => {
+      const loading = document.getElementById('boot-loading');
+      if (loading) loading.remove();
+      // Quem já criou o personagem volta direto ao mapa; a apresentação do
+      // Administrador acontece apenas na primeira visita.
+      game.start(P2M.state.hasProfile() ? S.map : S.menu);
+    };
+
+    // O menu e o mapa usam as artes de referência. Elas são carregadas antes
+    // da primeira cena; se algo falhar, o jogo continua com o cenário vetorial.
+    if (P2M.assets && P2M.assets.loadAll) {
+      P2M.assets.loadAll().then(finishBoot, finishBoot);
+    } else {
+      finishBoot();
+    }
   }
 
   if (document.readyState === 'loading') {

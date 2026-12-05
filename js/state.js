@@ -1,12 +1,9 @@
-/* Perfil do jogador e progresso salvo no navegador. */
+/* Perfil do jogador e progresso: fala com o repositório P2M.db. */
 (function (global) {
   'use strict';
 
   const P2M = (global.P2M = global.P2M || {});
   const PALETTE = P2M.theme.PALETTE;
-
-  const SAVE_KEY = 'florauna.save.v1';
-  const DEFAULT_UNLOCKED = ['cidade-tecnologica'];
 
   function defaultLook() {
     return {
@@ -17,57 +14,71 @@
     };
   }
 
-  function freshSave() {
-    return { version: 1, profile: null, unlockedRegions: DEFAULT_UNLOCKED.slice(), flags: {} };
+  function defaultPlayer() {
+    return P2M.db.normalizePlayer({
+      nickname: 'Explorador',
+      raceId: 'do-reino',
+      level: 1,
+      look: defaultLook(),
+    });
   }
 
-  function readStorage() {
-    try {
-      const raw = global.localStorage.getItem(SAVE_KEY);
-      if (!raw) return freshSave();
-      const parsed = JSON.parse(raw) || {};
-      const profile = parsed.profile;
-      const validProfile =
-        profile && typeof profile.nickname === 'string' && profile.look
-          ? { nickname: profile.nickname, look: Object.assign(defaultLook(), profile.look) }
-          : null;
-
-      return {
-        version: 1,
-        profile: validProfile,
-        unlockedRegions:
-          Array.isArray(parsed.unlockedRegions) && parsed.unlockedRegions.length
-            ? parsed.unlockedRegions.filter((id) => typeof id === 'string')
-            : DEFAULT_UNLOCKED.slice(),
-        flags: parsed.flags && typeof parsed.flags === 'object' ? parsed.flags : {},
-      };
-    } catch (err) {
-      return freshSave();
-    }
-  }
-
-  let cache = null;
-
+  /** Visão usada pelas telas: perfil ativo + progresso. */
   function getSave() {
-    if (!cache) cache = readStorage();
-    return cache;
+    const player = P2M.db.getActivePlayer();
+    const progress = P2M.db.getProgress();
+    return {
+      version: 2,
+      profile: player,
+      unlockedRegions: progress.unlockedRegions,
+      flags: progress.flags,
+    };
   }
 
-  function persist() {
-    if (!cache) return;
-    try {
-      global.localStorage.setItem(SAVE_KEY, JSON.stringify(cache));
-    } catch (err) {
-      /* armazenamento indisponível: o jogo continua apenas em memória */
-    }
+  function getProfile() {
+    return P2M.db.getActivePlayer();
   }
 
+  function hasProfile() {
+    return !!P2M.db.getActivePlayer();
+  }
+
+  /** Grava (ou atualiza) o jogador ativo. Mantém id, createdAt e nível. */
   function saveProfile(profile) {
-    const data = getSave();
-    data.profile = profile;
-    persist();
+    const current = P2M.db.getActivePlayer();
+    const merged = Object.assign({}, current || {}, profile);
+    if (!merged.id) merged.id = P2M.db.newId();
+    if (!merged.level) merged.level = 1;
+
+    const look = Object.assign(defaultLook(), merged.look || {});
+    merged.look = look;
+    merged.colors = Object.assign({ fur: look.fur, accessory: look.accessoryColor }, merged.colors || {});
+    merged.appearance = Object.assign(
+      { ear: look.ear, accessory: look.accessory },
+      merged.appearance || {},
+    );
+    merged.nickname = String(merged.nickname || 'Explorador').trim().slice(0, 14) || 'Explorador';
+
+    return P2M.db.savePlayer(merged);
   }
 
+  function setLevel(level) {
+    const player = P2M.db.getActivePlayer();
+    if (!player) return null;
+    const next = Math.max(1, Math.round(Number(level) || 1));
+    return P2M.db.savePlayer(Object.assign({}, player, { level: next }));
+  }
+
+  function addLevel(amount) {
+    const player = P2M.db.getActivePlayer();
+    if (!player) return null;
+    return setLevel((player.level || 1) + (Number(amount) || 1));
+  }
+
+  /**
+   * As regiões liberadas no próprio progresso continuam valendo para todos os
+   * jogadores deste dispositivo — é o progresso da aventura, não do personagem.
+   */
   function isRegionUnlocked(regionId) {
     return (
       getSave().unlockedRegions.indexOf(regionId) >= 0 ||
@@ -76,16 +87,13 @@
   }
 
   function unlockRegion(regionId) {
-    const data = getSave();
-    if (data.unlockedRegions.indexOf(regionId) < 0) {
-      data.unlockedRegions.push(regionId);
-      persist();
-    }
+    P2M.db.updateProgress((db) => {
+      if (db.unlockedRegions.indexOf(regionId) < 0) db.unlockedRegions.push(regionId);
+    });
   }
 
   function resetProgress() {
-    cache = freshSave();
-    persist();
+    P2M.db.clearAll();
   }
 
   function getFlag(name) {
@@ -93,15 +101,20 @@
   }
 
   function setFlag(name, value) {
-    const data = getSave();
-    data.flags[name] = !!value;
-    persist();
+    P2M.db.updateProgress((db) => {
+      db.flags[name] = !!value;
+    });
   }
 
   P2M.state = {
     defaultLook,
+    defaultPlayer,
     getSave,
+    getProfile,
+    hasProfile,
     saveProfile,
+    setLevel,
+    addLevel,
     isRegionUnlocked,
     unlockRegion,
     resetProgress,

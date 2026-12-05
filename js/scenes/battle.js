@@ -74,6 +74,7 @@
       this.cameras.main.fadeIn(320, 6, 16, 26);
 
       this.buildBackground();
+      P2M.anim.ambient(this, 'battle');
       this.buildGrid();
       this.buildHeader();
       this.buildSunflowerPanel();
@@ -1008,7 +1009,7 @@
               0,
               -40,
               victory
-                ? 'As três ondas de Carniceiros de Magma foram derrotadas. A Árvore-Coruja de Maçã provou seu valor — e a Ponte Agachuriçal está liberada no mapa.'
+                ? 'As três ondas de Carniceiros de Magma foram derrotadas. A Árvore-Coruja de Maçã provou seu valor — e a Ponte Agachurisso está liberada no mapa.'
                 : 'Os Carniceiros atravessaram a defesa. Ajuste o posicionamento das Floraunas e tente de novo.',
               Object.assign(T.textStyle(17, PALETTE.ivory), {
                 wordWrap: { width: 520, useAdvancedWrap: true },

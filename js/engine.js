@@ -998,6 +998,57 @@
     }
   }
 
+  // ------------------------------------------------------------------ imagem
+
+  /** Camada de imagem (usada pelos cenários de referência do menu e do mapa). */
+  class ImageNode extends Node {
+    constructor(scene, x, y, texture) {
+      super();
+      this.scene = scene || null;
+      this.x = x || 0;
+      this.y = y || 0;
+      this.texture = texture || null;
+      this.originX = 0;
+      this.originY = 0;
+      this.displayWidth = 0;
+      this.displayHeight = 0;
+      this.smooth = true;
+    }
+
+    setOrigin(x, y) {
+      this.originX = x;
+      this.originY = y === undefined ? x : y;
+      return this;
+    }
+
+    setDisplaySize(w, h) {
+      this.displayWidth = w;
+      this.displayHeight = h;
+      return this;
+    }
+
+    setTexture(texture) {
+      this.texture = texture || null;
+      return this;
+    }
+
+    get ready() {
+      if (!this.texture) return false;
+      // Canvas (usado para recortar o busto do personagem) já está pronto.
+      if (typeof this.texture.getContext === 'function') return true;
+      return !!(this.texture.complete || this.texture.readyState === 4);
+    }
+
+    render(ctx) {
+      if (!this.ready) return;
+      const w = this.displayWidth || this.texture.naturalWidth || this.texture.width;
+      const h = this.displayHeight || this.texture.naturalHeight || this.texture.height;
+      if (!w || !h) return;
+      ctx.imageSmoothingEnabled = this.smooth;
+      ctx.drawImage(this.texture, -w * this.originX, -h * this.originY, w, h);
+    }
+  }
+
   // --------------------------------------------------------------- partículas
 
   class ParticleEmitter extends Node {
@@ -1296,6 +1347,11 @@
           this.root.add(p);
           return p;
         },
+        image: (x, y, texture) => {
+          const node = new ImageNode(this, x, y, texture);
+          this.root.add(node);
+          return node;
+        },
         existing: (node) => {
           const assign = (n) => {
             n.scene = this;
@@ -1585,6 +1641,7 @@
     RectangleNode,
     CircleNode,
     EllipseNode,
+    ImageNode,
     ParticleEmitter,
     Vector2,
     Rectangle,

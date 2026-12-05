@@ -13,20 +13,20 @@
       kind: 'region',
       summary:
         'Onde a jornada começa. É aqui que o jogador aprende as mecânicas e desenvolve suas primeiras Floraunas.',
-      map: { x: 300, y: 700 },
+      map: { x: 262, y: 504, w: 284, h: 53 },
       accent: PALETTE.teal,
       lockedLine: 'Esta é a sua casa. A Cidade Tecnológica está sempre aberta para você.',
     },
     {
       id: 'ponte-agachurical',
-      name: 'Ponte Agachuriçal',
-      short: 'Ponte Agachuriçal',
+      name: 'Ponte Agachurisso',
+      short: 'Ponte Agachurisso',
       kind: 'region',
       summary:
         'A grande ligação entre a Cidade Tecnológica e as Casas Antigas, com seis fases principais. Acontecimentos de um lado da ponte podem provocar consequências no outro.',
-      map: { x: 520, y: 610 },
+      map: { x: 737, y: 476, w: 182, h: 84 },
       accent: PALETTE.gold,
-      lockedLine: 'A Ponte Agachuriçal está logo ali. Termine os preparos na Cidade Tecnológica e ela se abre.',
+      lockedLine: 'A Ponte Agachurisso está logo ali. Termine os preparos na Cidade Tecnológica e ela se abre.',
     },
     {
       id: 'casas-antigas',
@@ -35,9 +35,9 @@
       kind: 'region',
       summary:
         'Do outro lado da ponte. Casas de pedra, escadarias e o caminho que leva ao Templo da Grécia Antiga.',
-      map: { x: 700, y: 530 },
+      map: { x: 1098, y: 581, w: 222, h: 44 },
       accent: PALETTE.sand,
-      lockedLine: 'As Casas Antigas ficam do outro lado da ponte. Atravesse a Ponte Agachuriçal primeiro.',
+      lockedLine: 'As Casas Antigas ficam do outro lado da ponte. Atravesse a Ponte Agachurisso primeiro.',
     },
     {
       id: 'templo',
@@ -46,7 +46,7 @@
       kind: 'region',
       summary:
         'O templo antigo no alto das escadarias. Guarda parte da história da Grécia Antiga e será palco de acontecimentos importantes.',
-      map: { x: 840, y: 500 },
+      map: { x: 1400, y: 394, w: 168, h: 43 },
       accent: PALETTE.goldSoft,
       lockedLine: 'O Templo ainda está fechado para visitantes. Continue a jornada e volte quando a poeira baixar.',
     },
@@ -57,7 +57,7 @@
       kind: 'region',
       summary:
         'Vegetação densa, névoa esverdeada e cogumelos luminosos. No fim do caminho, uma pequena vila escondida guarda uma Lótus que nasce em um altar.',
-      map: { x: 620, y: 380 },
+      map: { x: 1480, y: 636, w: 146, h: 38 },
       accent: PALETTE.moss,
       lockedLine: 'O Pântano está com névoa demais hoje. Siga a estrada principal e ele abre quando você estiver pronto.',
     },
@@ -68,18 +68,18 @@
       kind: 'region',
       summary:
         'Uma região suspensa entre nuvens e estrelas, onde os sonhos do reino se misturam com a paisagem.',
-      map: { x: 760, y: 262 },
+      map: { x: 258, y: 732, w: 201, h: 43 },
       accent: PALETTE.orchidSoft,
       lockedLine: 'Terra dos Sonhos? Só entra quem já viveu aventuras suficientes. Continue e o sonho te espera.',
     },
     {
       id: 'lago',
-      name: 'Lago',
-      short: 'Lago',
+      name: 'Lago Sagrado',
+      short: 'Lago Sagrado',
       kind: 'region',
       summary:
         'Águas calmas e profundas, cercadas por pedras e vegetação. A névoa do reino termina aqui.',
-      map: { x: 930, y: 300 },
+      map: { x: 1053, y: 281, w: 160, h: 39 },
       accent: PALETTE.ice,
       lockedLine: 'O Lago ainda está calmo demais para você. Continue a jornada — a água vai ficar mais interessante.',
     },
@@ -90,7 +90,7 @@
       kind: 'region',
       summary:
         'Montanhas cobertas de neve e gelo. No meio delas acontece o evento especial do Rio de Lótus.',
-      map: { x: 1050, y: 356 },
+      map: { x: 826, y: 180, w: 227, h: 37 },
       accent: PALETTE.ice,
       lockedLine: 'Os Picos Congelados estão fechados por causa do gelo. Volte com mais história para contar.',
     },
@@ -101,7 +101,7 @@
       kind: 'event',
       summary:
         'Evento especial localizado no meio dos Picos Congelados. Não é uma região comum da progressão.',
-      map: { x: 1180, y: 250 },
+      map: { x: 507, y: 211, w: 187, h: 39 },
       accent: PALETTE.lotus,
       lockedLine: 'O Rio de Lótus é um acontecimento especial. Ele aparece quando a jornada pedir.',
     },
@@ -112,7 +112,7 @@
       kind: 'region',
       summary:
         'Território ligado aos Carniceiros de Magma, onde acontece o confronto com o chefe gigante e a erupção vulcânica.',
-      map: { x: 1310, y: 560 },
+      map: { x: 1299, y: 186, w: 146, h: 39 },
       accent: PALETTE.magma,
       lockedLine: 'O Vulcão está quente demais até para um aventureiro. Continue e a Brasa Oculta vai te levar até lá.',
     },

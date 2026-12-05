@@ -28,6 +28,7 @@
 
       this.cameras.main.fadeIn(320, 6, 16, 26);
       this.buildBackground();
+      P2M.anim.ambient(this, 'region');
       this.buildHeader();
       this.buildRegionCard();
       this.buildPhases();
